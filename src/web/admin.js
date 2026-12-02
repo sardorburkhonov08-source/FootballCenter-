@@ -253,7 +253,7 @@ function cardJson(r) {
     userId: r.user_id, telegramId: r.telegram_id, username: r.username, premium: users.isPremium(r),
     team: { id: r.team_id, name: r.team_name }, fanNumber: r.fan_number,
     lastName: r.last_name, firstName: r.first_name, birthYear: r.birth_year, gender: r.gender, region: r.region,
-    since: r.fan_since, goat: r.goat, player: r.fav_player, photoUrl: r.photo_path ? `/uploads/${r.photo_path}` : null,
+    since: r.fan_since, photoUrl: r.photo_path ? `/uploads/${r.photo_path}` : null,
     activatedAt: r.activated_at,
   };
 }
@@ -288,21 +288,19 @@ router.delete('/fan-cards/:userId/photo', wrap(async (req, res) => {
   return res.json({ ok: true });
 }));
 router.get('/fan-card-settings', wrap(async (req, res) => {
-  const s = await settings.getMany(['fan_card_club_change_price', 'fan_card_first_fans', 'fan_card_goats']);
-  res.json({ price: s.fan_card_club_change_price, firstFans: s.fan_card_first_fans, goats: s.fan_card_goats || [] });
+  const s = await settings.getMany(['fan_card_club_change_price', 'fan_card_first_fans']);
+  res.json({ price: s.fan_card_club_change_price, firstFans: s.fan_card_first_fans });
 }));
 router.put('/fan-card-settings', express.json(), wrap(async (req, res) => {
   const b = req.body || {};
   const price = Number(b.price);
   const firstFans = Number(b.firstFans);
-  const goats = Array.isArray(b.goats) ? [...new Set(b.goats.map((g) => String(g).replace(/[<>]/g, '').trim()).filter((g) => g.length >= 2 && g.length <= 40))] : null;
-  if (!Number.isInteger(price) || price < 0 || !Number.isInteger(firstFans) || firstFans < 0 || !goats || goats.length > 300) {
+  if (!Number.isInteger(price) || price < 0 || !Number.isInteger(firstFans) || firstFans < 0) {
     return res.status(400).json({ error: 'bad_fan_card_settings' });
   }
   await settings.set('fan_card_club_change_price', price);
   await settings.set('fan_card_first_fans', firstFans);
-  await settings.set('fan_card_goats', goats);
-  return res.json({ price, firstFans, goats });
+  return res.json({ price, firstFans });
 }));
 
 // Klub ranglari: kartasi bor klublar, aniqlangan rang va admin belgilagan (rasmiy) rang

@@ -1467,9 +1467,7 @@
         statLine(t('cm_avg_age'), st.avg_age ?? '—'),
         statLine(t('cm_gender'), `${t('fc_male')}: ${st.male} · ${t('fc_female')}: ${st.female}`),
         statLine(t('cm_avg_since'), st.avg_since ?? '—'),
-        statLine(t('cm_top_regions'), topList(st.regions)),
-        statLine(t('cm_top_goats'), topList(st.goats)),
-        statLine(t('cm_top_players'), topList(st.players))),
+        statLine(t('cm_top_regions'), topList(st.regions))),
     ];
     // Postlar (egasi yozadi) + reaksiyalar (👍 ⚽ 🔥, faqat a'zolar)
     const REACTS = [['like', '👍'], ['ball', '⚽'], ['fire', '🔥']];
@@ -2583,7 +2581,6 @@
   const NAME_RE = /^\p{L}[\p{L}\p{M} '’ʻʼ`-]*$/u;
   const yearNow = () => new Date(Date.now() + TZ_OFFSET).getUTCFullYear();
   const validName = (v) => { const s = String(v || '').trim(); return !!s && [...s].length <= 30 && NAME_RE.test(s); };
-  const validText = (v) => { const n = [...String(v || '').trim()].length; return n >= 2 && n <= 40; };
 
   function cardError(err) {
     const code = err && err.body && err.body.error;
@@ -2625,21 +2622,6 @@
     input.click();
   }
 
-  /** Matn maydoni + mos takliflar ro'yxati (ro'yxatdan tanlash yoki o'zi yozish) */
-  function suggestInput({ placeholder, value, items, onChange }) {
-    const input = el('input', { class: 'input', placeholder, value: value || '', maxlength: '40', autocomplete: 'off' });
-    const list = el('div', { class: 'list', style: 'margin-top:6px' });
-    const draw = () => {
-      const q = norm(input.value.trim());
-      const all = items();
-      const found = (q ? all.filter((x) => norm(x).includes(q)) : all).slice(0, 8);
-      list.replaceChildren(...found.map((name) => el('button', { class: `item${name === input.value.trim() ? ' on' : ''}`, type: 'button', onclick: () => { input.value = name; haptic(); onChange(name); draw(); } }, el('span', { class: 'grow ellipsis', text: name }))));
-    };
-    input.addEventListener('input', () => { onChange(input.value.trim()); draw(); });
-    draw();
-    return { box: el('div', null, input, list), redraw: draw };
-  }
-
   /** Klub qidirish (API-Football) */
   function clubSearch(onPick) {
     const input = el('input', { class: 'input', placeholder: t('fc_club_search'), autocomplete: 'off' });
@@ -2659,12 +2641,6 @@
       }, 600);
     });
     return el('div', null, input, results);
-  }
-
-  const squadCache = new Map();
-  function loadSquad(teamId, after) {
-    if (!teamId || squadCache.has(teamId)) { after(); return; }
-    api(`/teams/${teamId}/squad`).then((r) => { squadCache.set(teamId, r.players || []); after(); }).catch(() => { squadCache.set(teamId, []); after(); });
   }
 
   /** Karta: ikki tomon, bosilsa aylanadi */
@@ -2726,8 +2702,7 @@
       el('div', { class: 'small muted', style: 'margin:8px 0 10px;text-align:center', text: `↻ ${t('fc_flip_hint')}` }),
       el('div', { class: 'grid2' }, story, share),
       el('div', { class: 'grid2', style: 'margin-top:8px' }, save,
-        el('button', { class: 'btn ghost', text: t('fc_edit'), onclick: () => push({ render: (v) => renderFavoritesEdit(v, d) }) })),
-      el('button', { class: 'btn ghost block', style: 'margin-top:8px', text: t('fc_change_club'), onclick: () => clubChange(d) }));
+        el('button', { class: 'btn ghost', text: t('fc_change_club'), onclick: () => clubChange(d) })));
   }
 
   function activationWarning(d, done) {
@@ -2739,7 +2714,7 @@
 
   /** Faollashtirish: savollar birma-bir, hammasi majburiy */
   function renderActivation(view, d, done) {
-    const f = { photo: null, lastName: '', firstName: '', birthYear: null, gender: null, team: null, player: '', goat: '', since: null, region: null };
+    const f = { photo: null, lastName: '', firstName: '', birthYear: null, gender: null, team: null, since: null, region: null };
     const regionName = (code) => (d.regions.find((r) => r.code === code) || {}).name || '';
     const years = (from) => Array.from({ length: yearNow() - from + 1 }, (_, i) => yearNow() - i);
     const choice = (items, current, onPick) => el('div', { class: 'list' }, items.map(([value, label]) =>
@@ -2769,13 +2744,7 @@
       { title: t('fc_q_gender'), valid: () => !!f.gender, body: (next, redraw) => choice([['male', t('fc_male')], ['female', t('fc_female')]], f.gender, (g) => { f.gender = g; redraw(); }) },
       { title: t('fc_q_club'), valid: () => !!f.team, body: (next, redraw) => el('div', null,
         f.team ? el('div', { class: 'item on', style: 'margin-bottom:8px' }, f.team.logo ? crest(f.team.logo) : el('span', { class: 'crest-ph' }), el('b', { class: 'grow', text: f.team.name }), el('span', { text: '✓' })) : null,
-        clubSearch((tm) => { if (!f.team || f.team.id !== tm.id) f.player = ''; f.team = tm; redraw(); })) },
-      { title: t('fc_q_player'), valid: () => validText(f.player), body: (next) => {
-        const s = suggestInput({ placeholder: t('fc_player_ph'), value: f.player, items: () => squadCache.get(f.team.id) || [], onChange: (v) => { f.player = v; next.disabled = !validText(v); } });
-        loadSquad(f.team.id, s.redraw);
-        return s.box;
-      } },
-      { title: t('fc_q_goat'), valid: () => validText(f.goat), body: (next) => suggestInput({ placeholder: t('fc_goat_ph'), value: f.goat, items: () => d.goats, onChange: (v) => { f.goat = v; next.disabled = !validText(v); } }).box },
+        clubSearch((tm) => { f.team = tm; redraw(); })) },
       { title: t('fc_q_since'), valid: () => !!f.since, body: (next) => {
         const sel = el('select', { class: 'input' }, el('option', { value: '', text: t('fc_choose') }),
           years(f.birthYear).map((y) => el('option', { value: y, text: y, selected: f.since === y })));
@@ -2786,7 +2755,7 @@
       { title: t('fc_q_confirm'), hint: t('fc_confirm_hint'), valid: () => true, final: true, body: () => el('div', { class: 'card' },
         el('div', { style: 'text-align:center' }, el('img', { class: 'idc-photo small', src: f.photo, alt: '' })),
         [[t('fc_l_surname'), f.lastName], [t('fc_l_name'), f.firstName], [t('fc_l_birth'), f.birthYear], [t('fc_l_gender'), t(f.gender === 'male' ? 'fc_male' : 'fc_female')],
-          [t('fc_l_club'), f.team && f.team.name], [t('fc_l_player'), f.player], [t('fc_l_goat'), f.goat], [t('fc_l_since'), f.since], [t('fc_l_region'), regionName(f.region)]]
+          [t('fc_l_club'), f.team && f.team.name], [t('fc_l_since'), f.since], [t('fc_l_region'), regionName(f.region)]]
           .map(([k, v]) => el('div', { class: 'kv' }, el('span', { text: k }), el('b', { text: v })))) },
     ];
     let i = 0;
@@ -2801,7 +2770,7 @@
         try {
           await api('/fan-card/activate', { method: 'POST', body: {
             photo: f.photo, lastName: f.lastName, firstName: f.firstName, birthYear: f.birthYear, gender: f.gender,
-            teamId: f.team.id, player: f.player, goat: f.goat, since: f.since, region: f.region,
+            teamId: f.team.id, since: f.since, region: f.region,
           } });
           haptic("success"); toast(t("fc_activated")); goBack();
         } catch (err) { cardError(err); next.disabled = false; }
@@ -2816,25 +2785,6 @@
           i ? el('button', { class: 'btn ghost', text: t('fc_prev'), onclick: () => { i -= 1; draw(); } }) : el('span'), next));
     };
     draw();
-  }
-
-  /** Faqat GOAT va sevimli futbolchi o'zgaradi */
-  function renderFavoritesEdit(view, d) {
-    const c = d.card;
-    let player = c.player;
-    let goat = c.goat;
-    const save = el('button', { class: 'btn block', style: 'margin-top:16px', text: t('save') });
-    const check = () => { save.disabled = !validText(player) || !validText(goat); };
-    const p = suggestInput({ placeholder: t('fc_player_ph'), value: player, items: () => squadCache.get(c.team.id) || [], onChange: (v) => { player = v; check(); } });
-    loadSquad(c.team.id, p.redraw);
-    const g = suggestInput({ placeholder: t('fc_goat_ph'), value: goat, items: () => d.goats, onChange: (v) => { goat = v; check(); } });
-    save.addEventListener('click', async () => {
-      save.disabled = true;
-      try { await api('/fan-card', { method: 'PATCH', body: { player, goat } }); haptic('success'); toast(t('fc_saved')); goBack(); } catch (err) { cardError(err); check(); }
-    });
-    put(view, backBar(t('fc_edit')),
-      el('label', { class: 'field-label', text: t('fc_l_player') }), p.box,
-      el('label', { class: 'field-label', style: 'margin-top:12px', text: t('fc_l_goat') }), g.box, save);
   }
 
   /** Klubni almashtirish: narx oldindan aytiladi, tasdiqdan keyin balansdan yechiladi */

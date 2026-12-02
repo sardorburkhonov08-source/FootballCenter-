@@ -134,7 +134,6 @@ const DEFAULTS = {
   // 👥 Fan community: klubning birinchi community'si bepul, keyingilari shu narxda (tasdiqlanganda balansdan yechiladi)
   community_extra_price: 1000000,
   community_level_xp: [500, 2000, 5000, 10000, 20000, 50000],   // 2—7-darajalar uchun kerakli XP (jami points)            // klubning birinchi N muxlisi kartasida maxsus belgi
-  // GOAT tanlash uchun takliflar ro'yxati (foydalanuvchi qidirib tanlaydi)
   // Klub ranglari (API-Football jamoa ID → { primary, secondary }). Bu ro'yxatdagi klublar uchun rang logotipdan
   // aniqlanmaydi — rasmiy rang ishlatiladi. Web admin → "🪪 Muxlislik kartalari" → "Klub ranglari" orqali o'zgartiriladi.
   fan_card_team_colors: {
@@ -155,14 +154,6 @@ const DEFAULTS = {
     492: { primary: '#12a0d7', secondary: '#003c82' },  // Napoli
     85: { primary: '#004170', secondary: '#da291c' },   // PSG
   },
-  fan_card_goats: ['Lionel Messi', 'Cristiano Ronaldo', 'Pelé', 'Diego Maradona', 'Johan Cruyff', 'Zinedine Zidane',
-    'Ronaldo Nazário', 'Ronaldinho', 'Franz Beckenbauer', 'Alfredo Di Stéfano', 'Ferenc Puskás', 'George Best',
-    'Michel Platini', 'Marco van Basten', 'Paolo Maldini', 'Thierry Henry', 'Kaká', 'Andrés Iniesta', 'Xavi',
-    'Zlatan Ibrahimović', 'Neymar', 'Kylian Mbappé', 'Erling Haaland', 'Luka Modrić', 'Karim Benzema',
-    'Robert Lewandowski', 'Mohamed Salah', 'Kevin De Bruyne', 'Gianluigi Buffon', 'Lev Yashin', 'Eusébio',
-    'Gerd Müller', 'Roberto Baggio', 'Francesco Totti', 'Steven Gerrard', 'Wayne Rooney', 'Sergio Ramos',
-    'Iker Casillas', 'Andriy Shevchenko', 'Lamine Yamal', 'Jude Bellingham', 'Vinícius Júnior', 'Eldor Shomurodov',
-    'Server Djeparov', 'Abbosbek Fayzullayev'],
 };
 
 const cache = new Map();
