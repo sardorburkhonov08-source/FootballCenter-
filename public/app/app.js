@@ -414,7 +414,7 @@
       cv.width = window.innerWidth * 2; cv.height = window.innerHeight * 2;
       document.body.append(cv);
       const ctx = cv.getContext('2d');
-      const colors = ['#2ecc71', '#f2c94c', '#ffffff', '#27ae60', '#f7d774', '#e5534b'];
+      const colors = ['#2BD46F', '#f2c94c', '#ffffff', '#22B860', '#f7d774', '#e5534b'];
       const parts = Array.from({ length: 140 }, () => ({
         x: cv.width / 2 + (Math.random() - 0.5) * cv.width * 0.3, y: cv.height * 0.35,
         vx: (Math.random() - 0.5) * 26, vy: -Math.random() * 30 - 10, s: 8 + Math.random() * 10,
@@ -441,7 +441,7 @@
     + '<path d="M60 30l13 9-5 15H52l-5-15z" fill="#1d2b23"/><path d="M27 52l13-4 7 15-8 12-13-6zM93 52l-13-4-7 15 8 12 13-6z" fill="#1d2b23" opacity=".85"/>'
     + '<circle cx="48" cy="66" r="5" fill="#1d2b23"/><circle cx="72" cy="66" r="5" fill="#1d2b23"/><circle cx="50" cy="64" r="1.6" fill="#fff"/><circle cx="74" cy="64" r="1.6" fill="#fff"/>'
     + '<path d="M50 79q10 8 20 0" fill="none" stroke="#1d2b23" stroke-width="3" stroke-linecap="round"/>'
-    + '<path d="M24 92q-8 8-2 16M96 92q8 8 2 16" fill="none" stroke="#2ecc71" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="112" rx="26" ry="5" fill="#000" opacity=".18"/></svg>';
+    + '<path d="M24 92q-8 8-2 16M96 92q8 8 2 16" fill="none" stroke="#2BD46F" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="112" rx="26" ry="5" fill="#000" opacity=".18"/></svg>';
   /** "📭 Hali yo'q" kartalari — futbol personaji va matn bilan */
   function emptyState(node) {
     if (node.dataset.empty || !/^📭/.test(node.textContent.trim()) || node.children.length) return;
@@ -487,7 +487,7 @@
   function applyTheme() {
     const light = !!(tg && tg.colorScheme === 'light');
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
-    const bg = light ? '#f2f6f3' : '#0c1712';
+    const bg = light ? '#F4F5F4' : '#0A0A0A';
     try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); if (tg.setBottomBarColor) tg.setBottomBarColor(bg); } catch (e) { /* eski versiyalar */ }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', bg);
@@ -503,20 +503,16 @@
     span.innerHTML = markup;   // faqat koddagi o'zgarmas SVG (foydalanuvchi matni emas)
     return span;
   }
-  /** FootballCenter belgisi: qiya "F" va to'p */
-  function logoMark() {
-    return svgNode(`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8f5c8"/></linearGradient></defs>
-<path d="M14 18h7M9 26h8M6 34h7" stroke="#7CFC00" stroke-width="3.2" stroke-linecap="round"/>
-<path d="M24 52 32 12h26l-3 9H40l-2 8h14l-3 9H36l-3 14z" fill="url(#lgF)"/>
-<circle cx="49" cy="47" r="9" fill="#fff"/><path d="M49 42l4 3-1.5 4.6h-5L45 45z" fill="#0c1712"/><path d="M49 38v4M57.5 44.5 53 45M54 55l-2.5-5.4M44 55l2.5-5.4M40.5 44.5 45 45" stroke="#0c1712" stroke-width="1.4"/></svg>`, 'logo-mark');
+  // 🎨 FootballCenter logotipi: oq va yashil qiya "F" (egasi bergan logotipdan o'lchab olingan, public/app/brand/mark.svg)
+  const MARK_SVG = '<svg viewBox="0 0 744 324" aria-hidden="true"><path d="M258 8 738 6 566 92 270 94 6 300z" fill="#fff"/><path d="M277 121h270l-107 83H287l-67 47L6 319z" fill="#2BD46F"/></svg>';
+  function logoMark() { return svgNode(MARK_SVG, 'logo-mark'); }
+  /** Bosh sahifa tepasidagi brend qatori: belgi + "FOOTBALL / CENTER" */
+  function brandBar() {
+    return el('div', { class: 'brand-bar' }, svgNode(MARK_SVG, 'brand-mark'),
+      el('span', { class: 'brand-word' }, el('b', { text: 'FOOTBALL' }), el('i', { text: 'CENTER' })));
   }
-  /** Kartadagi katta to'p (fon bezagi) */
-  function ballArt() {
-    return svgNode(`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="ballG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#3ddc84" stop-opacity=".55"/><stop offset=".6" stop-color="#145c32" stop-opacity=".55"/><stop offset="1" stop-color="#062012" stop-opacity=".6"/></radialGradient></defs>
-<circle cx="100" cy="100" r="96" fill="url(#ballG)" stroke="#0a2a17" stroke-opacity=".5" stroke-width="2"/>
-<g fill="#06210f" fill-opacity=".55"><path d="M100 62l30 22-11 36H81L70 84z"/><path d="M100 4l22 14-6 22H84l-6-22z"/><path d="M168 52l26 10 2 28-20 12-18-14z"/><path d="M178 132l-8 26-26 14-12-20 16-20z"/><path d="M60 176l-26-10-12-24 18-14 20 18z"/><path d="M6 96l6-30 24-10 10 24-18 20z"/></g>
-<g stroke="#0a2a17" stroke-opacity=".6" stroke-width="2" fill="none"><path d="M100 62V40M130 84l28-6M119 120l25 18M81 120l-21 18M70 84l-34-4"/></g></svg>`, 'ball-art');
-  }
+  /** Kartadagi fon bezagi: katta xira "F" */
+  function ballArt() { return svgNode(MARK_SVG, 'ball-art'); }
   const ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const ICON_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
@@ -546,8 +542,6 @@
       const parts = [
         ballArt(),
         el('div', { class: 'td-head' },
-          logoMark(),
-          el('span', { class: 'td-sep' }),
           el('div', { class: 'td-hello' }, el('div', { class: 'td-hi', text: t('td_welcome') }),
             el('div', { class: 'td-row' }, el('div', { class: 'td-name', text: `${S.me.firstName || ''}!` }),
               el('span', { class: 'lv-badge' }, el('span', { class: 'lv-star', text: '★' }), `Lv ${lv.level} • ${lv.name}`)))),
@@ -596,6 +590,7 @@
 
   // ================= 🏠 HOME
   function renderHome(view) {
+    view.append(brandBar());
     todayCard(view, true);
     const subs = [['matches', 'home_matches'], ['competitions', 'home_competitions']];
     if (S.features && S.features.news) subs.push(['news', 'home_news']);
@@ -940,8 +935,8 @@
           const xi = (i + 1) / (n + 1) * 100;
           const x = side === 'home' ? xi : 100 - xi;                    // mehmon tomoni oynadek aks ettiriladi
           const kit = lu.colors && (row === 1 ? lu.colors.goalkeeper : lu.colors.player);
-          const bg = (kit && kit.primary) || (side === 'home' ? '#2ecc71' : '#f2f2f2');
-          const fg = (kit && kit.number) || (side === 'home' ? '#06210f' : '#0c1712');
+          const bg = (kit && kit.primary) || (side === 'home' ? '#2BD46F' : '#f2f2f2');
+          const fg = (kit && kit.number) || (side === 'home' ? '#04130A' : '#0A0A0A');
           pitch.append(el('div', { class: 'pl', style: `left:${x}%;top:${y}%` },
             el('span', { class: 'pl-num', style: `background:${bg};color:${fg};border-color:${(kit && kit.border) || 'rgba(0,0,0,.35)'}`, text: p.shirtNumber ?? '' }),
             el('span', { class: 'pl-name', text: surname(p.name) })));
@@ -973,9 +968,9 @@
     let cur = null;
     const paint = () => {
     const started = m.state !== 'scheduled';
-    const hc = (m.colors && m.colors.home) || '#1e8f4e';
+    const hc = (m.colors && m.colors.home) || '#1B9C52';
     const ac = (m.colors && m.colors.away) || '#0f2f20';
-    const head = el('div', { class: 'card match-hero', style: `background:linear-gradient(115deg, ${hc} 0%, ${hc}cc 30%, #0c1712 50%, ${ac}cc 70%, ${ac} 100%)` },
+    const head = el('div', { class: 'card match-hero', style: `background:linear-gradient(115deg, ${hc} 0%, ${hc}cc 30%, #0A0A0A 50%, ${ac}cc 70%, ${ac} 100%)` },
       el('div', { class: 'row between small', style: 'margin-bottom:10px;opacity:.9' }, el('span', { class: 'ellipsis', text: m.competition ? m.competition.name : '' }), statusBadge(m)),
       el('div', { class: 'scoreboard' },
         el('div', null, crest(m.home.crest, null, m.home.name), el('div', { style: 'font-weight:700', text: m.home.name })),
@@ -1221,7 +1216,7 @@
 
   // ================= 🎮 GAMES — o'yinlar ro'yxati (Mini Manager, Football Quiz; keyin yangi o'yinlar qo'shiladi)
   const GAMES = [
-    { key: 'manager', grad: 'linear-gradient(135deg,#2ecc71,#178a49)', icon: '🎮', title: () => 'Mini Manager', desc: () => t('games_mm_desc'), premium: true,
+    { key: 'manager', grad: 'linear-gradient(135deg,#2BD46F,#1B9C52)', icon: '🎮', title: () => 'Mini Manager', desc: () => t('games_mm_desc'), premium: true,
       open: () => push({ render: (v) => { v.append(backBar('🎮 Mini Manager')); return renderManager(v); } }) },
     { key: 'quiz', grad: 'linear-gradient(135deg,#f7a6c1,#d9467c)', icon: '🧠', title: () => 'Football Quiz', desc: () => t('games_quiz_desc'), premium: true,
       open: () => push({ render: (v) => { v.append(backBar('🧠 Football Quiz')); return renderQuiz(v); } }) },
@@ -2957,7 +2952,7 @@
     box.replaceChildren(
       el('div', { class: 'card prof-head' },
         levelRing(u.photoUrl, name, d.level && d.level.next ? (d.level.xp - d.level.from) / (d.level.next - d.level.from) : 1),
-        el('div', { style: 'font-weight:800;font-size:19px;margin-top:10px', class: 'ellipsis', text: name }),
+        el('div', { class: 'ellipsis prof-name', text: name }),
         el('div', { class: 'small muted', text: [u.username ? `@${u.username}` : null, `ID ${d.telegramId}`].filter(Boolean).join(' · ') }),
         d.level ? el('span', { class: 'badge gold', style: 'margin-top:8px', text: `Lv ${d.level.level} · ${d.level.name}` }) : null,
         d.overall ? el('div', { class: 'stats3', style: 'margin-top:12px;width:100%' },

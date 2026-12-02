@@ -26,8 +26,8 @@ const PHOTO_MAX_BYTES = 1.5 * 1024 * 1024;
 const MIN_AGE = 5;
 const MAX_AGE = 100;
 const PHOTO_DIR = 'fancards';
-const DEFAULT_COLOR = '#1f8a4c';
-const DESIGN = 4; // karta dizayni o'zgarsa oshiriladi — eski rasmlar keshdan chiqadi // logotip rangi aniqlanmasa — FootballCenter yashili
+const DEFAULT_COLOR = '#1B9C52';
+const DESIGN = 5; // karta dizayni o'zgarsa oshiriladi — eski rasmlar keshdan chiqadi // logotip rangi aniqlanmasa — FootballCenter yashili
 
 class CardError extends Error {}
 

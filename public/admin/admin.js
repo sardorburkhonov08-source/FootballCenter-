@@ -844,6 +844,6 @@
     return undefined;
   }
 
-  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#0c1712'); tg.setBackgroundColor('#0c1712'); } catch (e) { /* */ } }
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#0A0A0A'); tg.setBackgroundColor('#0A0A0A'); } catch (e) { /* */ } }
   start();
 })();

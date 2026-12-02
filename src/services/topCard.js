@@ -3,6 +3,7 @@
 const config = require('../config');
 const leaderboard = require('./leaderboard');
 const fancard = require('./fancard');
+const brand = require('./brand');
 const { LOCALES } = require('../i18n');
 
 const { esc, up, fit, num, toPng, plainT, cached, D, I } = fancard.draw;
@@ -58,7 +59,7 @@ async function viewModel(user, period = 'weekly') {
     place: i + 1, name: b.top[i] ? b.top[i].name : '', points: r.points, photo: await avatar(r.telegram_id),
   })));
   const v = { lang, period: p, top: b.top, me: b.me, podium: top3 };
-  v.key = [p, lang, top3.map((x) => `${x.name}:${x.points}:${x.photo ? x.photo.length : 0}`).join('|')].join(':');
+  v.key = ['b2', p, lang, top3.map((x) => `${x.name}:${x.points}:${x.photo ? x.photo.length : 0}`).join('|')].join(':');
   return v;
 }
 
@@ -77,18 +78,18 @@ function slotSvg(s, item) {
   const face = !item ? `<circle cx="${s.x}" cy="${cy}" r="${s.r}" fill="#000000" opacity=".25"/>`
     : item.photo ? `<clipPath id="${clip}"><circle cx="${s.x}" cy="${cy}" r="${s.r}"/></clipPath>
 <image href="${item.photo}" x="${s.x - s.r}" y="${cy - s.r}" width="${s.r * 2}" height="${s.r * 2}" clip-path="url(#${clip})" preserveAspectRatio="xMidYMid slice"/>`
-      : `<circle cx="${s.x}" cy="${cy}" r="${s.r}" fill="#1b5e3a"/><text x="${s.x}" y="${cy + s.r * 0.36}" ${D} font-size="${Math.round(s.r * 1.05)}" text-anchor="middle" fill="#ffffff">${initial}</text>`;
-  const crown = s.place === 1 ? `<path d="M${s.x - 46} ${cy - s.r - 4} l-8 -44 l30 22 l24 -34 l24 34 l30 -22 l-8 44 z" fill="#f2c94c" stroke="#0c1712" stroke-width="3"/>` : '';
+      : `<circle cx="${s.x}" cy="${cy}" r="${s.r}" fill="${brand.C.panel2}"/><text x="${s.x}" y="${cy + s.r * 0.36}" ${D} font-size="${Math.round(s.r * 1.05)}" text-anchor="middle" fill="#ffffff">${initial}</text>`;
+  const crown = s.place === 1 ? `<path d="M${s.x - 46} ${cy - s.r - 4} l-8 -44 l30 22 l24 -34 l24 34 l30 -22 l-8 44 z" fill="#f2c94c" stroke="#0A0A0A" stroke-width="3"/>` : '';
   const name = item ? item.name : '—';
   return `${face}
 <circle cx="${s.x}" cy="${cy}" r="${s.r + 4}" fill="none" stroke="${s.fill}" stroke-width="7"/>
 ${crown}
-<circle cx="${s.x + s.r * 0.72}" cy="${cy + s.r * 0.72}" r="22" fill="${s.fill}" stroke="#0c1712" stroke-width="4"/>
-<text x="${s.x + s.r * 0.72}" y="${cy + s.r * 0.72 + 10}" ${D} font-size="28" text-anchor="middle" fill="#0c1712">${s.place}</text>
+<circle cx="${s.x + s.r * 0.72}" cy="${cy + s.r * 0.72}" r="22" fill="${s.fill}" stroke="#0A0A0A" stroke-width="4"/>
+<text x="${s.x + s.r * 0.72}" y="${cy + s.r * 0.72 + 10}" ${D} font-size="28" text-anchor="middle" fill="#0A0A0A">${s.place}</text>
 <rect x="${s.x - w / 2}" y="${s.top}" width="${w}" height="${640 - s.top}" rx="18" fill="${s.fill}" opacity=".95"/>
 <rect x="${s.x - w / 2}" y="${s.top}" width="${w}" height="${640 - s.top}" rx="18" fill="url(#shine)"/>
-<text x="${s.x}" y="${s.top + 46}" ${I} font-size="${fit(name, 28, w - 24, 0.6)}" text-anchor="middle" fill="#0c1712">${esc(name)}</text>
-<text x="${s.x}" y="${s.top + 96}" ${D} font-size="${fit(item ? num(item.points) : '', 44, w - 30)}" text-anchor="middle" fill="#0c1712">${item ? esc(num(item.points)) : ''}</text>`;
+<text x="${s.x}" y="${s.top + 46}" ${I} font-size="${fit(name, 28, w - 24, 0.6)}" text-anchor="middle" fill="#0A0A0A">${esc(name)}</text>
+<text x="${s.x}" y="${s.top + 96}" ${D} font-size="${fit(item ? num(item.points) : '', 44, w - 30)}" text-anchor="middle" fill="#0A0A0A">${item ? esc(num(item.points)) : ''}</text>`;
 }
 
 function svg(v) {
@@ -98,17 +99,15 @@ function svg(v) {
   const body = SLOTS.map((s) => slotSvg(s, v.podium[s.place - 1])).join('\n');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b5e3a"/><stop offset=".55" stop-color="#0f2f20"/><stop offset="1" stop-color="#0c1712"/></linearGradient>
   <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
-  <radialGradient id="spot" cx=".5" cy="0" r=".7"><stop offset="0" stop-color="#f2c94c" stop-opacity=".22"/><stop offset="1" stop-color="#f2c94c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="spot" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="${brand.C.green}" stop-opacity=".16"/><stop offset="1" stop-color="${brand.C.green}" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="1200" height="630" fill="url(#bg)"/>
+${brand.background(1200, 630, { frame: false, glow: false })}
 <rect width="1200" height="630" fill="url(#spot)"/>
-<rect width="1200" height="10" fill="#2ecc71"/><rect y="10" width="1200" height="5" fill="#f2c94c"/>
-<text x="70" y="78" ${I} font-size="22" letter-spacing="7" fill="#f2c94c">FOOTBALLCENTER</text>
-<text x="70" y="148" ${D} font-size="${fit(title, 64, 640)}" fill="#ffffff">${esc(title)}</text>
-<rect x="${1130 - 36 - [...sub].length * 14}" y="96" width="${36 + [...sub].length * 14}" height="54" rx="27" fill="#000000" opacity=".3"/>
-<text x="${1130 - 18}" y="133" ${D} font-size="28" text-anchor="end" fill="#f2c94c">${esc(sub)}</text>
+${brand.lockup(70, 34, 46).svg}
+${brand.slant(70, 150, `${D} font-size="${fit(title, 60, 640)}" fill="#ffffff"`, esc(title))}
+<rect x="${1130 - 36 - [...sub].length * 14}" y="96" width="${36 + [...sub].length * 14}" height="54" rx="12" fill="${brand.C.panel2}" stroke="${brand.C.green}" stroke-opacity=".6" stroke-width="2"/>
+<text x="${1130 - 18}" y="133" ${D} font-size="28" text-anchor="end" fill="${brand.C.green}">${esc(sub)}</text>
 ${body}
 </svg>`;
 }

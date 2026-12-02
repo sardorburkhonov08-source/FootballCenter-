@@ -79,3 +79,24 @@ test("🏁 boshlang'ich ekran rasm bilan: Web sahifa haqida ma'lumot, yashil Web
   assert.ok(h.calls.some((c) => c.method === 'sendPhoto'));
   await settings.set('menu_image_enabled', false);
 });
+
+test("🎨 brend: logotipdagi \"F\" belgisi bot rasmlarida va Mini App'da; fayllar beriladi", async () => {
+  const brand = require('../src/services/brand');
+  const homeCard = require('../src/services/homeCard');
+  const shareCard = require('../src/services/shareCard');
+  const channel = require('../src/services/channel');
+  for (const s of [homeCard.svg('uz'), channel.resultsSvg('uz', '01.12.2026', [])]) {
+    assert.ok(s.includes(brand.MARK_WHITE) && s.includes(brand.MARK_GREEN), 'F belgisi');
+    assert.ok(s.includes(brand.C.bg) && s.includes(brand.C.green), 'brend ranglari');
+    assert.ok(!/#1b5e3a|#0c1712/i.test(s), 'eski yashil fon yo\'q');
+  }
+  assert.ok(shareCard.svg({ lang: 'uz', name: 'A', points: 1, games: [], ach: { total: 0, earned: 0, list: [] }, link: null }).includes('>FOOTBALL<'));
+  const mark = await fetch(`${base}/app/brand/mark.svg`);
+  assert.strictEqual(mark.status, 200);
+  assert.ok((await mark.text()).includes('#2BD46F'));
+  assert.strictEqual((await fetch(`${base}/app/brand/logo.png`)).status, 200);
+  const html = await (await fetch(`${base}/app/`)).text();
+  assert.ok(html.includes('class="splash"') && html.includes('/app/brand/mark.svg'));
+  const css = await (await fetch(`${base}/app/app.css`)).text();
+  assert.ok(css.includes('--brand: #2BD46F') && css.includes("font-family: 'FC Display'"));
+});

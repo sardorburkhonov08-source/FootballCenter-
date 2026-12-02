@@ -35,3 +35,9 @@
 .chart-tip .tip-row { display: flex; gap: 6px; margin-top: 3px; }
 .chart-tip .tip-row b { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; }
 .multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+/* 🎨 Brend sarlavhasi */
+.admin-brand { display: inline-flex; align-items: center; gap: 12px; }
+.admin-brand .brand-mark { width: 64px; height: 28px; }
+.admin-brand .brand-word b { font-size: 21px; }
+.admin-brand .brand-word i { font-size: 10px; }
+.admin-tag { margin-left: 6px; padding: 3px 8px; border-radius: 4px; background: var(--brand); color: #04130A; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .12em; transform: skewX(-10deg); }
