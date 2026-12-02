@@ -26,16 +26,16 @@ async function call(path, id, opts = {}) {
   return { status: res.status, body: await res.json().catch(() => null) };
 }
 const uid = async (tg) => (await db.one('SELECT id FROM users WHERE telegram_id = $1', [tg])).id;
-async function fan(tg, teamId, teamName, { birth = 2000, gender = 'male', region = 'tashkent_city', goat = 'Lionel Messi', player = 'Foden' } = {}) {
+async function fan(tg, teamId, teamName, { birth = 2000, gender = 'male', region = 'tashkent_city' } = {}) {
   await call('/api/me', tg);
   await db.query("UPDATE users SET premium_expires_at = now() + interval '30 days' WHERE telegram_id = $1", [tg]);
   const id = await uid(tg);
   await db.query('INSERT INTO fan_team_counters (team_id, last_number) VALUES ($1, 1) ON CONFLICT (team_id) DO UPDATE SET last_number = fan_team_counters.last_number + 1', [teamId]);
   const n = (await db.one('SELECT last_number FROM fan_team_counters WHERE team_id = $1', [teamId])).last_number;
   await db.query(
-    `INSERT INTO fan_cards (user_id, team_id, team_name, fan_number, last_name, first_name, birth_year, gender, goat, fav_player, region, fan_since)
-     VALUES ($1,$2,$3,$4,'Aliyev','Aziz',$5,$6,$7,$8,$9,2015)`,
-    [id, teamId, teamName, n, birth, gender, goat, player, region],
+    `INSERT INTO fan_cards (user_id, team_id, team_name, fan_number, last_name, first_name, birth_year, gender, region, fan_since)
+     VALUES ($1,$2,$3,$4,'Aliyev','Aziz',$5,$6,$7,2015)`,
+    [id, teamId, teamName, n, birth, gender, region],
   );
   return id;
 }
@@ -145,7 +145,7 @@ test("egasi: post, tahrirlash, a'zoni chiqarish (qayta qo'shila olmaydi); a'zo c
   // Statistika — muxlislik kartalaridan
   assert.deepStrictEqual([page.body.stats.members, page.body.stats.male, page.body.stats.female], [3, 2, 1]);
   assert.ok(page.body.stats.regions.some((r) => r.name === 'Samarqand viloyati'));
-  assert.deepStrictEqual(page.body.stats.goats[0], { name: 'Lionel Messi', n: 3 });
+  assert.strictEqual(page.body.stats.goats, undefined);
   // Reaksiyalar: a'zo bitta reaksiya qo'yadi, almashtiradi, qayta bossa olib tashlanadi; a'zo bo'lmagan qo'ya olmaydi
   const react = (id, reaction) => call(`/api/community/posts/${post.body.id}/react`, id, { method: 'POST', body: { reaction } });
   assert.deepStrictEqual(page.body.posts[0].reactions, { like: 0, ball: 0, fire: 0 });

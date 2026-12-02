@@ -1,8 +1,8 @@
 // 🪪 Muxlislik kartasi — O'zbekiston ID kartasi uslubida, faqat Premium foydalanuvchilar uchun.
-// Old tomon: klub logotipi, "[Klub] klubi muxlislik kartasi", rasm, familiya, ism, GOAT, yosh, jins,
-// sevimli futbolchi, muxlislik boshlangan yil, klub, karta raqami (klubning nechanchi muxlisi).
+// Old tomon: klub logotipi, "[Klub] klubi muxlislik kartasi", rasm, familiya, ism, yosh, jins,
+// muxlislik boshlangan yil, klub, karta raqami (klubning nechanchi muxlisi).
 // Orqa tomon: hudud, muxlis raqami, points, faollashtirilgan sana, berilgan joyi, klub reytingi, bot shtrix-kodi.
-// Faollashtirilgach faqat GOAT va sevimli futbolchi o'zgaradi; klubni almashtirish pullik (settings).
+// Faollashtirilgach klubni almashtirish pullik (settings); boshqa ma'lumotni faqat admin tuzatadi.
 // Karta rasmlari serverda chiziladi (PNG) — Mini App, Stories va yuklab olish uchun bitta dizayn.
 const crypto = require('crypto');
 const fs = require('fs');
@@ -21,13 +21,12 @@ const REGIONS = ['tashkent_city', 'tashkent', 'andijan', 'bukhara', 'fergana', '
   'kashkadarya', 'karakalpakstan', 'samarkand', 'syrdarya', 'surkhandarya', 'abroad'];
 const GENDERS = ['male', 'female'];
 const NAME_MAX = 30;
-const TEXT_MAX = 40;
 const PHOTO_MAX_BYTES = 1.5 * 1024 * 1024;
 const MIN_AGE = 5;
 const MAX_AGE = 100;
 const PHOTO_DIR = 'fancards';
-const DEFAULT_COLOR = '#1f8a4c';
-const DESIGN = 4; // karta dizayni o'zgarsa oshiriladi — eski rasmlar keshdan chiqadi // logotip rangi aniqlanmasa — FootballCenter yashili
+const DEFAULT_COLOR = '#1B9C52';
+const DESIGN = 6; // karta dizayni o'zgarsa oshiriladi — eski rasmlar keshdan chiqadi // logotip rangi aniqlanmasa — FootballCenter yashili
 
 class CardError extends Error {}
 
@@ -149,17 +148,11 @@ function palette(primary, secondary) {
 
 // ---------- Tekshiruvlar
 function currentYear() { return parts(new Date()).year; }
-function cleanText(v) { return String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim(); }
 const NAME_RE = /^\p{L}[\p{L}\p{M} '’ʻʼ`-]*$/u;
 
 function checkName(v, code) {
   const s = String(v ?? '').replace(/\s+/g, ' ').trim(); // ism/familiyada begona belgi bo'lsa — rad etiladi (tozalanmaydi)
   if (!s || [...s].length > NAME_MAX || !NAME_RE.test(s)) throw new CardError(code);
-  return s;
-}
-function checkText(v, code) {
-  const s = cleanText(v);
-  if ([...s].length < 2 || [...s].length > TEXT_MAX) throw new CardError(code);
   return s;
 }
 function checkBirthYear(v) {
@@ -230,9 +223,9 @@ function regionsList(lang) { return REGIONS.map((code) => ({ code, name: regionN
 async function getCard(user, lang = user.language || 'uz') {
   const u = await users.byId(user.id);
   const premium = users.isPremium(u);
-  const s = await settings.getMany(['fan_card_club_change_price', 'fan_card_first_fans', 'fan_card_goats']);
+  const s = await settings.getMany(['fan_card_club_change_price', 'fan_card_first_fans']);
   const base = {
-    premium, regions: regionsList(lang), goats: s.fan_card_goats || [],
+    premium, regions: regionsList(lang),
     clubChangePrice: Number(s.fan_card_club_change_price), firstFans: Number(s.fan_card_first_fans),
     sampleUrl: `/card/sample-${LOCALES[lang] ? lang : 'uz'}.png`,
   };
@@ -250,7 +243,7 @@ async function getCard(user, lang = user.language || 'uz') {
       team: { id: c.team_id, name: c.team_name, logo: c.team_logo },
       fanNumber: c.fan_number, firstName: c.first_name, lastName: c.last_name,
       birthYear: c.birth_year, age: currentYear() - c.birth_year, gender: c.gender,
-      goat: c.goat, player: c.fav_player, region: { code: c.region, name: regionName(lang, c.region) }, since: c.fan_since,
+      region: { code: c.region, name: regionName(lang, c.region) }, since: c.fan_since,
       hasPhoto: !!c.photo_path, activatedAt: c.activated_at, points, rank,
       first: c.fan_number <= Number(s.fan_card_first_fans),
     },
@@ -293,8 +286,6 @@ async function activate(user, body = {}) {
   const gender = checkGender(body.gender);
   const region = checkRegion(body.region);
   const since = checkSince(body.since, birthYear);
-  const goat = checkText(body.goat, 'bad_goat');
-  const player = checkText(body.player, 'bad_player');
   const photo = decodePhoto(body.photo);
   const tm = await teamById(body.teamId);
   const photoPath = savePhoto(u.id, photo);
@@ -305,9 +296,9 @@ async function activate(user, body = {}) {
       const number = await nextFanNumber(c, tm.id);
       await c.query(
         `INSERT INTO fan_cards (user_id, team_id, team_name, team_logo, fan_number, last_name, first_name, birth_year, gender,
-           goat, fav_player, region, fan_since, photo_path)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
-        [u.id, tm.id, tm.name, tm.logo, number, lastName, firstName, birthYear, gender, goat, player, region, since, photoPath],
+           region, fan_since, photo_path)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        [u.id, tm.id, tm.name, tm.logo, number, lastName, firstName, birthYear, gender, region, since, photoPath],
       );
     });
   } catch (e) {
@@ -315,18 +306,6 @@ async function activate(user, body = {}) {
     throw e;
   }
   require('./achievements').checkLater(u.id);
-  return getCard(u);
-}
-
-/** Faollashtirilgandan keyin foydalanuvchi faqat GOAT va sevimli futbolchini o'zgartiradi */
-async function updateFavorites(user, body = {}) {
-  const u = await users.byId(user.id);
-  requirePremium(u);
-  const card = await cardRow(u.id);
-  if (!card) throw new CardError('not_active');
-  const goat = 'goat' in body ? checkText(body.goat, 'bad_goat') : card.goat;
-  const player = 'player' in body ? checkText(body.player, 'bad_player') : card.fav_player;
-  await db.query('UPDATE fan_cards SET goat = $2, fav_player = $3, updated_at = now() WHERE user_id = $1', [u.id, goat, player]);
   return getCard(u);
 }
 
@@ -387,7 +366,7 @@ async function adminRemovePhoto(userId) {
   return cardRow(userId);
 }
 
-const ADMIN_FIELDS = ['lastName', 'firstName', 'birthYear', 'gender', 'region', 'since', 'goat', 'player'];
+const ADMIN_FIELDS = ['lastName', 'firstName', 'birthYear', 'gender', 'region', 'since'];
 
 /** Xato yozilgan ma'lumotni admin tuzatadi (klub va raqam bundan mustasno) */
 async function adminUpdate(userId, body = {}) {
@@ -401,8 +380,6 @@ async function adminUpdate(userId, body = {}) {
     gender: 'gender' in body ? checkGender(body.gender) : card.gender,
     region: 'region' in body ? checkRegion(body.region) : card.region,
     fan_since: checkSince('since' in body ? body.since : card.fan_since, birthYear),
-    goat: 'goat' in body ? checkText(body.goat, 'bad_goat') : card.goat,
-    fav_player: 'player' in body ? checkText(body.player, 'bad_player') : card.fav_player,
   };
   const keys = Object.keys(next);
   await db.query(
@@ -550,11 +527,9 @@ ${logoBox(v, 50, 38, 120)}
 ${trophy(1088, 30, `${idp}t`)}
 ${photoBox(v, 48, 226, 300, 390, `${idp}p`)}
 ${pill}
-${field(392, 240, L('card_l_surname'), v.lastName, { maxWidth: 760 })}
-${field(392, 320, L('card_l_name'), v.firstName, { maxWidth: 760 })}
-${field(392, 400, L('card_l_goat'), v.goat, { maxWidth: 760 })}
-${field(392, 480, L('card_l_age'), String(v.age), { maxWidth: 150 })}${field(580, 480, L('card_l_gender'), L(`card_gender_${v.gender}`), { maxWidth: 190 })}${field(800, 480, L('card_l_since'), String(v.since), { maxWidth: 350 })}
-${field(392, 560, L('card_l_player'), v.player, { maxWidth: 760 })}
+${field(392, 245, L('card_l_surname'), v.lastName, { size: 46, maxWidth: 760 })}
+${field(392, 375, L('card_l_name'), v.firstName, { size: 46, maxWidth: 760 })}
+${field(392, 505, L('card_l_age'), String(v.age), { maxWidth: 150 })}${field(580, 505, L('card_l_gender'), L(`card_gender_${v.gender}`), { maxWidth: 190 })}${field(800, 505, L('card_l_since'), String(v.since), { maxWidth: 350 })}
 ${field(392, 640, L('card_l_club'), v.club, { maxWidth: 440 })}${field(860, 640, L('card_l_number'), `№ ${String(v.fanNumber).padStart(6, '0')}`, { size: 44, color: v.pal.accent, maxWidth: 290 })}
 `, idp);
 }
@@ -636,8 +611,8 @@ async function viewModel(u, lang) {
     key: [DESIGN, colors.primary, colors.secondary, c.updated_at && new Date(c.updated_at).getTime(), c.team_id, users.totalPoints(u), rank.place, rank.total, lang, firstLimit, earned].join(':'),
     club: c.team_name, logoPng: colors.logoPng, pal: palette(colors.primary, colors.secondary),
     photo: readPhoto(c.photo_path),
-    lastName: c.last_name, firstName: c.first_name, goat: c.goat, age: currentYear() - c.birth_year, gender: c.gender,
-    player: c.fav_player, since: c.fan_since, fanNumber: c.fan_number, first: c.fan_number <= Number(firstLimit), firstLimit,
+    lastName: c.last_name, firstName: c.first_name, age: currentYear() - c.birth_year, gender: c.gender,
+    since: c.fan_since, fanNumber: c.fan_number, first: c.fan_number <= Number(firstLimit), firstLimit,
     region: regionName(lang, c.region), points: users.totalPoints(u),
     activated: formatDate(c.activated_at), rank, botUsername: config.botUsername || null,
     achievements: { earned, total: ach.LIST.length },
@@ -662,8 +637,8 @@ function samplePng(lang) {
     const L = plainT(l);
     const v = {
       club: 'FootballCenter', logoPng: null, pal: palette(DEFAULT_COLOR), photo: null,
-      lastName: L('card_sample_last'), firstName: L('card_sample_first'), goat: '—', age: 20, gender: 'male',
-      player: '—', since: currentYear(), fanNumber: 1, first: false, firstLimit: 100,
+      lastName: L('card_sample_last'), firstName: L('card_sample_first'), age: 20, gender: 'male',
+      since: currentYear(), fanNumber: 1, first: false, firstLimit: 100,
     };
     return toPng(cardSvg(v, l, 'front'));
   });
@@ -671,7 +646,7 @@ function samplePng(lang) {
 
 module.exports = {
   REGIONS, GENDERS, ADMIN_FIELDS, CardError, setFetch, dominantColors, textOn, palette, teamColors, clubColors, regionsList, HEX_RE,
-  getCard, activate, updateFavorites, uploadPhoto, changeClub, adminRemovePhoto, adminUpdate, cardRow, clubRank,
+  getCard, activate, uploadPhoto, changeClub, adminRemovePhoto, adminUpdate, cardRow, clubRank,
   imagePath, verifyImagePath, cardSvg, renderPng, samplePng, clearImageCache, FONT_FILES,
   // 📤 Natija kartasi (shareCard.js) uchun umumiy chizish yordamchilari
   draw: { esc, up, fit, num, toPng, plainT, cached, D, I },

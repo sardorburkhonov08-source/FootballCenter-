@@ -400,7 +400,6 @@ const photoJson = express.json({ limit: '3mb' });
 
 router.get('/fan-card', wrap(async (req, res) => res.json(await fanCardResponse(req.user))));
 router.post('/fan-card/activate', photoJson, cardRoute((req) => fancard.activate(req.user, req.body || {})));
-router.patch('/fan-card', express.json(), cardRoute((req) => fancard.updateFavorites(req.user, req.body || {})));
 router.post('/fan-card/photo', photoJson, cardRoute((req) => fancard.uploadPhoto(req.user, req.body && req.body.photo)));
 router.post('/fan-card/club', express.json(), cardRoute((req) => fancard.changeClub(req.user, req.body && req.body.teamId)));
 

@@ -40,7 +40,7 @@ async function png(path) {
 }
 const uid = async (tg) => (await db.one('SELECT id FROM users WHERE telegram_id = $1', [tg])).id;
 const premium = (tg) => db.query("UPDATE users SET premium_expires_at = now() + interval '30 days' WHERE telegram_id = $1", [tg]);
-const FULL = { photo: PHOTO, lastName: 'Aliyev', firstName: 'Aziz', birthYear: 2000, gender: 'male', teamId: 50, player: 'Foden', goat: 'Cristiano Ronaldo', since: 2016, region: 'tashkent_city' };
+const FULL = { photo: PHOTO, lastName: 'Aliyev', firstName: 'Aziz', birthYear: 2000, gender: 'male', teamId: 50, since: 2016, region: 'tashkent_city' };
 
 test.before(async () => {
   await resetDb();
@@ -104,7 +104,7 @@ test("Premium yo'q: qulflangan namuna, faollashtirib bo'lmaydi", async () => {
   assert.strictEqual(r.body.sampleUrl, '/card/sample-uz.png');
   assert.strictEqual(r.body.clubChangePrice, 50000);
   assert.strictEqual(r.body.regions.length, 15);
-  assert.ok(r.body.goats.includes('Lionel Messi'));
+  assert.strictEqual(r.body.goats, undefined);
   assert.strictEqual((await call('/api/fan-card/activate', 9001, { method: 'POST', body: FULL })).status, 402);
   assert.deepStrictEqual(await png('/card/sample-ru.png'), { status: 200, type: 'image/png', size: [1200, 756] });
   assert.strictEqual((await png('/card/sample-de.png')).status, 404);
@@ -118,7 +118,7 @@ test("Faollashtirish: hamma maydon majburiy va tekshiriladi", async () => {
     [{ lastName: '' }, 'bad_last_name'], [{ lastName: 'Ali<b>' }, 'bad_last_name'], [{ firstName: 'x'.repeat(31) }, 'bad_first_name'],
     [{ birthYear: 1800 }, 'bad_birth_year'], [{ birthYear: new Date().getFullYear() }, 'bad_birth_year'],
     [{ gender: 'x' }, 'bad_gender'], [{ region: 'mars' }, 'bad_region'], [{ since: 1990 }, 'bad_since'],
-    [{ goat: 'x' }, 'bad_goat'], [{ player: '' }, 'bad_player'], [{ teamId: 'abc' }, 'bad_team'],
+    [{ teamId: 'abc' }, 'bad_team'],
   ];
   for (const [patch, code] of bad) {
     const r = await call('/api/fan-card/activate', 9002, { method: 'POST', body: { ...FULL, ...patch } });
@@ -126,11 +126,11 @@ test("Faollashtirish: hamma maydon majburiy va tekshiriladi", async () => {
   }
   assert.strictEqual((await db.one('SELECT count(*)::int AS n FROM fan_cards')).n, 0);
 
-  const r = await call('/api/fan-card/activate', 9002, { method: 'POST', body: { ...FULL, player: '  Foden <b> ' } });
+  const r = await call('/api/fan-card/activate', 9002, { method: 'POST', body: FULL });
   assert.strictEqual(r.status, 200);
   const c = r.body.card;
-  assert.deepStrictEqual({ team: c.team.name, number: c.fanNumber, last: c.lastName, age: c.age, player: c.player, region: c.region.name, first: c.first, photo: c.hasPhoto },
-    { team: 'Red City', number: 1, last: 'Aliyev', age: new Date().getFullYear() - 2000, player: 'Foden b', region: 'Toshkent shahri', first: true, photo: true });
+  assert.deepStrictEqual({ team: c.team.name, number: c.fanNumber, last: c.lastName, age: c.age, region: c.region.name, first: c.first, photo: c.hasPhoto },
+    { team: 'Red City', number: 1, last: 'Aliyev', age: new Date().getFullYear() - 2000, region: 'Toshkent shahri', first: true, photo: true });
   assert.match(r.body.images.front, /^\/card\/9002-[a-f0-9]{20}-front\.png\?v=/);
   assert.match(r.body.storyUrl, /^https:\/\/fc\.example\.com\/card\/9002-/);
   assert.strictEqual((await call('/api/fan-card/activate', 9002, { method: 'POST', body: FULL })).status, 409, 'ikkinchi marta emas');
@@ -167,7 +167,7 @@ test("SVG: tanlangan til, matn escape qilinadi, reyting medali", async () => {
     const rank = await fancard.clubRank(card);
     const v = {
       club: 'Blue & <United>', logoPng: null, pal: fancard.palette('#c8102e'), photo: null, lastName: card.last_name, firstName: card.first_name,
-      goat: card.goat, age: 24, gender: card.gender, player: card.fav_player, since: card.fan_since, fanNumber: card.fan_number, first: true, firstLimit: 100,
+      age: 24, gender: card.gender, since: card.fan_since, fanNumber: card.fan_number, first: true, firstLimit: 100,
       region: 'Ташкент', points: 1234567, activated: '18.11.2026', rank, botUsername: 'fc_bot',
     };
     return { svg: fancard.cardSvg(v, lang, side), rank };
@@ -188,12 +188,15 @@ test("SVG: tanlangan til, matn escape qilinadi, reyting medali", async () => {
   assert.deepStrictEqual(second.rank, { total: 2, place: 2 });
 });
 
-test("Faollashtirilgandan keyin faqat GOAT va sevimli futbolchi o'zgaradi", async () => {
-  const r = await call('/api/fan-card', 9002, { method: 'PATCH', body: { goat: 'Lionel Messi', player: 'Haaland', lastName: 'Boshqa', since: 2020 } });
+test("Kartada GOAT va sevimli futbolchi yo'q; faollashtirilgach foydalanuvchi ma'lumotni o'zgartira olmaydi", async () => {
+  const r = await call('/api/fan-card', 9002);
   assert.strictEqual(r.status, 200);
-  assert.deepStrictEqual([r.body.card.goat, r.body.card.player, r.body.card.lastName, r.body.card.since], ['Lionel Messi', 'Haaland', 'Aliyev', 2016]);
-  assert.strictEqual((await call('/api/fan-card', 9002, { method: 'PATCH', body: { goat: 'x' } })).status, 400);
-  assert.strictEqual((await call('/api/fan-card', 9001, { method: 'PATCH', body: { goat: 'Pelé' } })).status, 402);
+  assert.ok(!('goat' in r.body.card) && !('player' in r.body.card));
+  assert.strictEqual((await call('/api/fan-card', 9002, { method: 'PATCH', body: { lastName: 'Boshqa' } })).status, 404);
+  const cols = await db.many("SELECT column_name FROM information_schema.columns WHERE table_name = 'fan_cards' AND column_name IN ('goat', 'fav_player')");
+  assert.deepStrictEqual(cols, []);
+  const svg = fancard.cardSvg({ club: 'X', logoPng: null, pal: fancard.palette('#c8102e'), photo: null, lastName: 'A', firstName: 'B', age: 20, gender: 'male', since: 2010, fanNumber: 1, first: false, firstLimit: 100 }, 'uz', 'front');
+  assert.doesNotMatch(svg, /GOAT|SEVIMLI FUTBOLCHI/);
 });
 
 test("Klubni almashtirish: narx balansdan yechiladi, yangi klubda navbat oxiridan raqam", async () => {
@@ -262,9 +265,9 @@ test("Web admin: rasmni o'chirish (foydalanuvchiga xabar), ma'lumotni tuzatish, 
   const fixed = await fancard.cardRow(card.userId);
   assert.deepStrictEqual([fixed.last_name, fixed.gender, fixed.region, fixed.first_name], ['Valiyev', 'female', 'samarkand', 'Aziz']);
 
-  const st = await call('/api/admin/fan-card-settings', OWNER, { method: 'PUT', body: { price: 45000, firstFans: 100, goats: ['Pelé', ' Pelé ', 'x', '<b>Zico</b>'] } });
-  assert.deepStrictEqual(st.body, { price: 45000, firstFans: 100, goats: ['Pelé', 'bZico/b'] });
-  assert.strictEqual((await call('/api/admin/fan-card-settings', OWNER, { method: 'PUT', body: { price: -1, firstFans: 1, goats: [] } })).status, 400);
+  const st = await call('/api/admin/fan-card-settings', OWNER, { method: 'PUT', body: { price: 45000, firstFans: 100 } });
+  assert.deepStrictEqual(st.body, { price: 45000, firstFans: 100 });
+  assert.strictEqual((await call('/api/admin/fan-card-settings', OWNER, { method: 'PUT', body: { price: -1, firstFans: 1 } })).status, 400);
 });
 
 test("Bot admin: kartani ko'rish, rasmni o'chirish, maydonni tuzatish", async () => {

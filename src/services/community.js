@@ -242,8 +242,8 @@ async function stats(communityId) {
     `SELECT f.${col} AS value, count(*)::int AS n FROM community_members m JOIN fan_cards f ON f.user_id = m.user_id
      WHERE m.community_id = $1 GROUP BY f.${col} ORDER BY n DESC, value LIMIT 3`, [communityId],
   );
-  const [regions, goats, players] = await Promise.all([top('region'), top('goat'), top('fav_player')]);
-  return { ...base, regions, goats, players };
+  const regions = await top('region');
+  return { ...base, regions };
 }
 
 /** Community sahifasi */
@@ -276,8 +276,6 @@ async function detail(user, id) {
     stats: {
       ...st,
       regions: st.regions.map((r) => ({ name: r.value ? require('../i18n').t(lang, `region_${r.value}`) : '—', n: r.n })),
-      goats: st.goats.map((g) => ({ name: g.value, n: g.n })),
-      players: st.players.map((p) => ({ name: p.value, n: p.n })),
     },
     posts,
     memberList: membersOut,

@@ -34,8 +34,8 @@ test.before(async () => {
   await db.query("UPDATE users SET last_seen_at = now() - interval '10 days' WHERE telegram_id = 9503");
   // 9502 — Real Madrid muxlisi (muxlislik kartasi), Toshkent shahri
   const u = await user(9502);
-  await db.query(`INSERT INTO fan_cards (user_id, team_id, team_name, fan_number, last_name, first_name, birth_year, gender, goat, fav_player, region, fan_since)
-    VALUES ($1, 541, 'Real Madrid', 1, 'A', 'B', 2000, 'male', 'Messi', 'Vinicius', 'tashkent_city', 2010)`, [u.id]);
+  await db.query(`INSERT INTO fan_cards (user_id, team_id, team_name, fan_number, last_name, first_name, birth_year, gender, region, fan_since)
+    VALUES ($1, 541, 'Real Madrid', 1, 'A', 'B', 2000, 'male', 'tashkent_city', 2010)`, [u.id]);
 });
 test.after(async () => { await db.pool.end(); });
 

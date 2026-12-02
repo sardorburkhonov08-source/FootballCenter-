@@ -158,7 +158,7 @@ async function userCard(ctx, u) {
 }
 
 // ---------- 🪪 Muxlislik kartasi: nomaqbul rasmni o'chirish, xato ma'lumotni tuzatish
-const FC_TEXT_FIELDS = { lastName: 'card_l_surname', firstName: 'card_l_name', birthYear: 'a_fancard_birth_year', since: 'card_l_since', goat: 'card_l_goat', player: 'card_l_player' };
+const FC_TEXT_FIELDS = { lastName: 'card_l_surname', firstName: 'card_l_name', birthYear: 'a_fancard_birth_year', since: 'card_l_since' };
 
 async function fanCardAdmin(ctx, u) {
   const lang = ctx.lang;
@@ -168,7 +168,7 @@ async function fanCardAdmin(ctx, u) {
   const text = t(lang, 'a_fancard_info', {
     user: users.displayName(u), club: c.team_name, number: String(c.fan_number).padStart(6, '0'),
     last: c.last_name, first: c.first_name, year: c.birth_year, gender: t(lang, `card_gender_${c.gender}`),
-    region: t(lang, `region_${c.region}`), since: c.fan_since, goat: c.goat, player: c.fav_player,
+    region: t(lang, `region_${c.region}`), since: c.fan_since,
     photo: t(lang, c.photo_path ? 'a_fancard_photo_yes' : 'a_fancard_photo_no'), date: formatDate(c.activated_at),
   });
   const tg = u.telegram_id;
@@ -177,7 +177,6 @@ async function fanCardAdmin(ctx, u) {
     [edit('lastName', 'card_l_surname'), edit('firstName', 'card_l_name')],
     [edit('birthYear', 'a_fancard_birth_year'), edit('gender', 'card_l_gender')],
     [edit('region', 'card_l_region'), edit('since', 'card_l_since')],
-    [edit('goat', 'card_l_goat'), edit('player', 'card_l_player')],
     c.photo_path ? [ui.btn(t(lang, 'a_btn_fancard_photo_remove'), `fc:rp:${tg}`)] : null,
     back,
   ];

@@ -35,9 +35,9 @@
     too_many_attempts: '⏳ Juda ko\'p urinish. 15 daqiqadan keyin qayta urinib ko\'ring',
     bad_last_name: '⚠️ Familiya noto\'g\'ri (faqat harflar, 30 tagacha)', bad_first_name: '⚠️ Ism noto\'g\'ri (faqat harflar, 30 tagacha)',
     bad_birth_year: '⚠️ Tug\'ilgan yil noto\'g\'ri (yoshi 5–100)', bad_since: '⚠️ Muxlislik yili tug\'ilgan yildan oldin yoki kelajakda bo\'lmasin',
-    bad_goat: '⚠️ GOAT 2–40 belgi bo\'lsin', bad_player: '⚠️ Sevimli futbolchi 2–40 belgi bo\'lsin', bad_gender: '⚠️ Jins noto\'g\'ri', bad_region: '⚠️ Hudud noto\'g\'ri',
+    bad_gender: '⚠️ Jins noto\'g\'ri', bad_region: '⚠️ Hudud noto\'g\'ri',
     not_active: '⚠️ Karta topilmadi', no_money: '⚠️ Egasining balansida mablag\' yetarli emas', not_pending: '⚠️ So\'rov allaqachon ko\'rib chiqilgan',
-    owner_club_changed: '⚠️ Egasi kartadagi klubini almashtirgan — rad eting', owner_already_member: '⚠️ Egasi boshqa community a\'zosi — rad eting', bad_price: '⚠️ Narx — 0 yoki musbat butun son', bad_team_colors: '⚠️ Rang formati: #rrggbb', bad_fan_card_settings: '⚠️ Narx va N — 0 yoki musbat butun son; GOAT ro\'yxati 300 tagacha',
+    owner_club_changed: '⚠️ Egasi kartadagi klubini almashtirgan — rad eting', owner_already_member: '⚠️ Egasi boshqa community a\'zosi — rad eting', bad_price: '⚠️ Narx — 0 yoki musbat butun son', bad_team_colors: '⚠️ Rang formati: #rrggbb', bad_fan_card_settings: '⚠️ Narx va N — 0 yoki musbat butun son',
   };
 
   async function api(path, opts = {}) {
@@ -261,12 +261,10 @@
     };
     const price = el('input', { class: 'input', type: 'number', min: '0', value: st.price });
     const firstFans = el('input', { class: 'input', type: 'number', min: '0', value: st.firstFans });
-    const goats = el('textarea', { class: 'input', rows: '6' });
-    goats.value = st.goats.join('\n');
     const saveSt = el('button', { class: 'btn', text: '💾 Saqlash' });
     saveSt.addEventListener('click', async () => {
       try {
-        await api('/fan-card-settings', { method: 'PUT', body: { price: Number(price.value), firstFans: Number(firstFans.value), goats: goats.value.split('\n').map((x) => x.trim()).filter(Boolean) } });
+        await api('/fan-card-settings', { method: 'PUT', body: { price: Number(price.value), firstFans: Number(firstFans.value) } });
         toast('✅ Saqlandi');
       } catch (e) { fail(e); }
     });
@@ -280,7 +278,6 @@
         ['Familiya', inp('lastName', c.lastName)], ['Ism', inp('firstName', c.firstName)],
         ['Tug\'ilgan yil', inp('birthYear', c.birthYear, { type: 'number' })], ['Jins', sel('gender', Object.entries(GENDERS), c.gender)],
         ['Hudud', sel('region', d.regions.map((r) => [r.code, r.name]), c.region)], ['Muxlislik boshlangan', inp('since', c.since, { type: 'number' })],
-        ['GOAT', inp('goat', c.goat)], ['Sevimli futbolchi', inp('player', c.player)],
       ];
       const save = el('button', { class: 'mini ok', text: '💾 Saqlash' });
       save.addEventListener('click', async () => {
@@ -306,7 +303,6 @@
         el('div', { class: 'form-grid' },
           el('div', null, el('label', { class: 'field-label', text: 'Klubni almashtirish narxi (so\'m)' }), price),
           el('div', null, el('label', { class: 'field-label', text: '"Birinchi N muxlis" belgisi — N' }), firstFans),
-          el('div', { style: 'grid-column:1/-1' }, el('label', { class: 'field-label', text: 'GOAT takliflari (har qatorda bitta)' }), goats),
           saveSt)),
       el('h2', { text: '🎨 Klub ranglari' }),
       el('p', { class: 'small muted', text: 'Karta klub rangida chiziladi. Rang logotipdan avtomatik aniqlanadi; noto\'g\'ri bo\'lsa, rasmiy rangni shu yerda belgilang. Ro\'yxatda — kartasi bor klublar.' }),
@@ -844,6 +840,6 @@
     return undefined;
   }
 
-  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#0c1712'); tg.setBackgroundColor('#0c1712'); } catch (e) { /* */ } }
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#0A0A0A'); tg.setBackgroundColor('#0A0A0A'); } catch (e) { /* */ } }
   start();
 })();
