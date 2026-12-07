@@ -1213,6 +1213,97 @@
       el('button', { class: 'btn', text: t('buy_premium_btn'), onclick: () => openBot('premium') })));
   }
 
+  // ================= 🔽 Tanlash oynasi — brauzerning oddiy <select> ro'yxati o'rniga (egasi talabi)
+  // Har bir <select> sahifaga qo'shilganda avtomatik almashtiriladi: o'rniga tugma, bosilsa pastdan chiroyli ro'yxat
+  // (ko'p variantda qidiruv, taktikalarda — kichik maydon sxemasi). Asl <select> yashirin qoladi: qiymat va 'change' hodisasi o'sha.
+  const FORMATION_RE = /^\d(-\d){2,4}$/;
+  function formationMini(f) {
+    const lines = formationLines(f);
+    const H = 64; const W = 44;
+    const dots = [];
+    lines.forEach((ln, row) => {
+      const y = 6 + (row * (H - 12)) / (lines.length - 1);
+      for (let k = 0; k < ln.n; k += 1) dots.push(`<circle cx="${((k + 1) * W) / (ln.n + 1)}" cy="${y.toFixed(1)}" r="3.2"/>`);
+    });
+    const svg = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="5" fill="none" stroke="currentColor" stroke-opacity=".25"/><line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="currentColor" stroke-opacity=".2"/><g fill="currentColor">${dots.join('')}</g></svg>`;
+    const box = el('span', { class: 'pk-mini' });
+    box.innerHTML = svg;
+    return box;
+  }
+  function selectTitle(sel) {
+    const btn = sel.previousElementSibling; // tanlash tugmasi
+    const prev = btn && btn.previousElementSibling;
+    if (prev && prev.classList.contains('field-label')) return prev.textContent;
+    if (sel.parentElement && sel.parentElement.classList.contains('slot')) return t('mm_lineup');
+    const view = sel.closest('.view, #view') || document;
+    const hs = view.querySelectorAll('h2');
+    return hs.length ? hs[hs.length - 1].textContent : '';
+  }
+  function openPicker(sel, btn) {
+    if (sel.disabled) return;
+    haptic();
+    const opts = [...sel.options];
+    const real = opts.filter((o) => o.value !== '');
+    const formation = real.length && real.every((o) => FORMATION_RE.test(o.textContent.trim()));
+    const m = $('modal');
+    const list = el('div', { class: formation ? 'pk-grid' : 'pk-list' });
+    const choose = (o) => {
+      if (o.disabled) return;
+      sel.value = o.value;
+      closeModal();
+      haptic('success');
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      syncPickBtn(sel, btn);
+    };
+    const draw = (q) => {
+      const nq = norm(q || '');
+      const shown = opts.filter((o) => !nq || norm(o.textContent).includes(nq));
+      list.replaceChildren(...(shown.length ? shown.map((o) => {
+        const [main, sub] = o.textContent.split(' · ');
+        const on = o.value !== '' && o.value === sel.value;
+        return formation && o.value !== ''
+          ? el('button', { type: 'button', class: `pk-tile${on ? ' on' : ''}`, disabled: o.disabled, onclick: () => choose(o) }, formationMini(o.value), el('b', { text: main }))
+          : el('button', { type: 'button', class: `pk-opt${on ? ' on' : ''}${o.value === '' ? ' muted' : ''}`, disabled: o.disabled, onclick: () => choose(o) },
+            el('span', { class: 'grow' }, el('span', { class: 'pk-main', text: main }), sub ? el('span', { class: 'pk-sub', text: sub }) : null),
+            el('span', { class: 'pk-check', text: on ? '✓' : '' }));
+      }) : [el('div', { class: 'muted center small', style: 'padding:18px 0', text: t('pick_empty') })]));
+    };
+    const search = real.length > 12 ? el('input', { class: 'input pk-search', placeholder: t('pick_search'), autocomplete: 'off' }) : null;
+    if (search) search.addEventListener('input', () => draw(search.value));
+    draw('');
+    m.replaceChildren(el('div', { class: 'sheet picker', onclick: (e) => e.stopPropagation() },
+      el('div', { class: 'pk-grab' }),
+      el('div', { class: 'pk-head' }, el('h3', { text: selectTitle(sel) || '' }), el('button', { type: 'button', class: 'pk-x', 'aria-label': t('close_btn'), text: '✕', onclick: closeModal })),
+      search, list));
+    m.hidden = false;
+    m.onclick = () => { m.hidden = true; };
+    const cur = list.querySelector('.on');
+    if (cur) setTimeout(() => cur.scrollIntoView({ block: 'center' }), 0);
+  }
+  function syncPickBtn(sel, btn) {
+    const o = sel.options[sel.selectedIndex];
+    const txt = o ? o.textContent.split(' · ')[0] : '';
+    btn.firstChild.textContent = txt;
+    btn.disabled = sel.disabled;
+    btn.className = `pick-btn ${sel.className.replace('pick-native', '').trim()}${sel.value === '' ? ' is-empty' : ''}`;
+  }
+  function enhanceSelect(sel) {
+    if (sel.dataset.pick || !sel.parentNode) return;
+    sel.dataset.pick = '1';
+    const btn = el('button', { type: 'button' }, el('span', { class: 'pick-txt' }), el('span', { class: 'pick-arrow', 'aria-hidden': 'true' }));
+    btn.addEventListener('click', () => openPicker(sel, btn));
+    sel.addEventListener('change', () => syncPickBtn(sel, btn));
+    sel.classList.add('pick-native');
+    sel.parentNode.insertBefore(btn, sel);
+    syncPickBtn(sel, btn);
+  }
+  new MutationObserver((muts) => {
+    for (const mu of muts) for (const n of mu.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      if (n.tagName === 'SELECT') enhanceSelect(n); else n.querySelectorAll && n.querySelectorAll('select').forEach(enhanceSelect);
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+
   // ================= 🎮 GAMES — o'yinlar ro'yxati (Mini Manager, Football Quiz; keyin yangi o'yinlar qo'shiladi)
   const GAMES = [
     { key: 'manager', grad: 'linear-gradient(135deg,#2BD46F,#1B9C52)', icon: '🎮', title: () => 'Mini Manager', desc: () => t('games_mm_desc'), premium: true,

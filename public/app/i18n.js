@@ -127,6 +127,7 @@
     howto_leagues_1: "➕ O'z ligangizni oching yoki do'stingizning havolasi orqali qo'shiling",
     howto_leagues_2: "📤 Havolani do'stlaringizga yuboring",
     howto_leagues_3: "🏆 Reytingda hamma o'yinlarda to'plangan points solishtiriladi",
+    pick_search: "🔍 Qidirish", pick_empty: "Hech narsa topilmadi",
   };
 
   const ru = {
@@ -256,6 +257,7 @@
     howto_leagues_1: "➕ Создайте свою лигу или вступите по ссылке друга",
     howto_leagues_2: "📤 Отправьте ссылку друзьям",
     howto_leagues_3: "🏆 В рейтинге сравниваются points из всех игр",
+    pick_search: "🔍 Поиск", pick_empty: "Ничего не найдено",
   };
 
   const en = {
@@ -385,6 +387,7 @@
     howto_leagues_1: "➕ Start your own league or join with a friend's link",
     howto_leagues_2: "📤 Send the link to your friends",
     howto_leagues_3: "🏆 The table compares points from all games",
+    pick_search: "🔍 Search", pick_empty: "Nothing found",
   };
 
   const uzCyrl = {};

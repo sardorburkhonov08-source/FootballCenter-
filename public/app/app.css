@@ -830,3 +830,42 @@ h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(
 .howto-steps { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
 .howto-steps li { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 14px; background: var(--surface2); font-size: 14.5px; line-height: 1.4; }
 .howto-n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--brand); color: #04130A; font-size: 13px; font-weight: 800; }
+
+/* --- 🔽 Tanlash tugmasi va pastdan chiqadigan ro'yxat (oddiy <select> o'rniga) */
+select.pick-native { display: none !important; }
+.pick-btn {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 46px; padding: 0 38px 0 14px; text-align: left;
+  border-radius: 12px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 15px;
+  transition: border-color .15s, transform .1s;
+}
+.pick-btn:active:not(:disabled) { transform: scale(.985); border-color: var(--brand); }
+.pick-btn:disabled { opacity: .55; }
+.pick-btn.is-empty .pick-txt { color: var(--muted); font-weight: 500; }
+.pick-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-arrow { position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--brand); border-bottom: 2px solid var(--brand); transform: rotate(45deg); }
+.slot .pick-btn { height: 40px; padding: 0 6px; justify-content: center; text-align: center; font-size: 12px; border-radius: 10px; background: var(--card); }
+.slot .pick-btn .pick-arrow { display: none; }
+.slot .pick-btn.filled { border-color: var(--brand); background: rgba(43, 212, 111, .1); }
+
+.sheet.picker { max-height: 78vh; display: flex; flex-direction: column; padding: 10px 16px 16px; border-radius: 22px 22px 18px 18px; animation: pk-up .22s ease-out; }
+@keyframes pk-up { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+.pk-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 10px; flex: none; }
+.pk-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex: none; }
+.pk-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-x { width: 34px; height: 34px; border-radius: 50%; flex: none; background: var(--surface2); color: var(--muted); font-size: 15px; }
+.pk-search { flex: none; margin-bottom: 10px; }
+.pk-list, .pk-grid { overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
+.pk-list { display: grid; gap: 6px; }
+.pk-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 14px; text-align: left; border-radius: 12px; background: var(--surface2); border: 1px solid transparent; color: var(--text); }
+.pk-opt.muted .pk-main { color: var(--muted); }
+.pk-opt.on { border-color: var(--brand); background: rgba(43, 212, 111, .12); }
+.pk-opt:disabled { opacity: .35; }
+.pk-main { display: block; font-size: 15px; font-weight: 600; }
+.pk-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pk-check { width: 24px; height: 24px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+.pk-opt.on .pk-check { background: var(--brand); color: #04130A; }
+.pk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-bottom: 2px; }
+.pk-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 14px; background: var(--surface2); border: 1px solid transparent; color: var(--muted); }
+.pk-tile b { color: var(--text); font-size: 14px; }
+.pk-tile.on { border-color: var(--brand); background: rgba(43, 212, 111, .12); color: var(--brand); }
+.pk-mini svg { display: block; width: 44px; height: 64px; }
