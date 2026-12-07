@@ -488,7 +488,6 @@ input[type=search].input { margin-bottom: 4px; }
 /* ⚽ Jonli o'yin: gol animatsiyasi */
 .match-hero.goal { animation: hero-goal 1.4s ease-out 2; }
 @keyframes hero-goal { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(242, 201, 76, .55); } }
-.live-auto { margin-top: 8px; text-align: center; opacity: .75; }
 /* 🏁 Natija ekrani */
 .rs-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0); transition: background .25s; }
 .rs-wrap.on { background: rgba(0, 0, 0, .55); }
