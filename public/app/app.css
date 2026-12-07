@@ -722,8 +722,8 @@ body::before {
 }
 :root[data-theme="light"] body::before { opacity: .07; filter: invert(1) hue-rotate(180deg); }
 
-/* --- Sarlavhalar: logotipdagi kabi qiya, katta harf */
-h2 { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; font-size: 22px; line-height: 1.1; display: flex; align-items: center; gap: 10px; }
+/* --- Sarlavhalar: oldida qiya yashil chiziq (shrift — oddiy Inter, egasi talabi) */
+h2 { display: flex; align-items: center; gap: 10px; }
 h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(--brand); transform: skewX(-30deg); border-radius: 1px; }
 
 /* --- Brend qatori (Home tepasi) */
@@ -747,7 +747,7 @@ h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(
 .ball-art { position: absolute; right: -70px; top: 10px; width: 300px; height: 131px; pointer-events: none; z-index: -1; opacity: .09; }
 .td-head { padding-right: 0; }
 .td-hi { font-size: 14px; font-weight: 600; color: var(--muted); }
-.td-name { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 34px; line-height: 1.05; letter-spacing: .01em; text-shadow: none; }
+.td-name { text-shadow: none; }
 .today .lv-badge { background: rgba(43, 212, 111, .1); border: 1px solid rgba(43, 212, 111, .55); color: #fff; border-radius: 8px; }
 .today .lv-bar { height: 10px; border-radius: 3px; background: #232323; }
 .today .lv-bar span { background: var(--brand); box-shadow: none; border-radius: 3px; }
@@ -756,7 +756,7 @@ h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(
 :root[data-theme="light"] .card.today { background: #0A0A0A; border-color: #0A0A0A; }
 
 /* --- O'yinlar / Musobaqalar va bo'limlar: faol — yashil qiya plashka */
-.home-seg button { height: 50px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); font-family: var(--display); font-style: italic; text-transform: uppercase; font-size: 18px; letter-spacing: .02em; }
+.home-seg button { height: 50px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
 .home-seg button.on { background: var(--brand); border-color: var(--brand); color: #04130A; box-shadow: none; }
 .seg button.on { background: var(--brand); color: #04130A; }
 .tab.on { background: var(--brand); border-color: var(--brand); color: #04130A; }
@@ -764,18 +764,15 @@ h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(
 /* --- Qidiruv va sanalar */
 .search-bar { border-radius: 12px; background: var(--card); border-color: var(--border); }
 .date { border-radius: 12px; background: var(--card); border-color: var(--border); }
-.date b { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: .02em; }
 .date.on { background: var(--brand); color: #04130A; box-shadow: none; }
 .date.on::after { height: 4px; width: 26px; background: var(--brand); transform: skewX(-30deg); border-radius: 1px; }
 
 /* --- Liga kartochkasi va o'yin qatori */
 .lcard { border-radius: 16px; background: var(--card); border-color: var(--border); }
-.lcard-head { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; font-size: 19px; }
-.lcard-all { font-family: 'Inter', sans-serif; font-style: normal; text-transform: none; font-size: 14px; color: var(--brand); }
+.lcard-all { color: var(--brand); }
 .match.mrow, .lcard-body .match.mrow { border-radius: 14px; background: #0D0D0D; border-color: #222; }
 .match.mrow.live { border-color: rgba(43, 212, 111, .6); box-shadow: inset 3px 0 0 var(--brand); }
 .mr-mid { border-radius: 10px; background: #181818; border-color: #2A2A2A; }
-.mr-main { font-family: var(--display); font-weight: 700; font-size: 24px; letter-spacing: .03em; }
 :root[data-theme="light"] .match.mrow { background: var(--card); border-color: var(--border); }
 :root[data-theme="light"] .mr-mid { background: var(--surface2); border-color: var(--border); }
 
@@ -791,7 +788,6 @@ h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(
 :root[data-theme="light"] .nav { background: rgba(255, 255, 255, .95); border-color: var(--border); }
 
 /* --- O'yin kartochkalari (Games) va profil */
-.match-hero .big, .scoreboard .big { font-family: var(--display); font-weight: 700; letter-spacing: .04em; }
 
 /* --- Yuklanish ekrani */
 .splash { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
@@ -806,6 +802,6 @@ h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(
 .fav-box { background: var(--card); border: 1px solid var(--border); box-shadow: inset 3px 0 0 var(--brand); }
 .fav-box .match.mrow { background: #0D0D0D; }
 :root[data-theme="light"] .fav-box .match.mrow { background: var(--surface2); }
-.prof-name { margin-top: 10px; padding-right: 6px; font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 26px; letter-spacing: .02em; }
+.prof-name { font-weight: 800; font-size: 19px; margin-top: 10px; }
 .prof-head { position: relative; overflow: hidden; }
 .prof-head::before { content: ''; position: absolute; left: 0; top: 0; width: 110px; height: 5px; background: var(--brand); transform: skewX(-40deg); transform-origin: left top; }
