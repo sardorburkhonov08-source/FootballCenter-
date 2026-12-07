@@ -180,6 +180,7 @@ test/                   avtomatik testlar
 ## Egasi talabi bilan SPEC'dan farqlar
 
 - 💎 Tarif bo'limida **"📊 Taqqoslash" yo'q** (SPEC 3-bo'limdagi tugma va admin tahrirlaydigan taqqoslash matni olib tashlangan, 008-migratsiya).
+- 📖 **O'yin ko'rsatmasi** (egasi talabi): Games ro'yxatidan o'yinga birinchi kirganda bir marta "Qanday o'ynaladi?" oynasi (3 qadam, `howto_<o'yin>_1..3`, `openGame`); ko'rilgani `localStorage` va Telegram `CloudStorage` (`fc_howto`) da saqlanadi — qayta chiqmaydi. Premiumsizga yopiq o'yinda chiqmaydi. O'yin tavsiflari va qoidalarida texnik so'zlar ishlatilmaydi.
 - 🎮 Mini App pastki menyusida **"Manager" o'rniga "Games"** bo'limi: o'yinlar ro'yxati (`GAMES`, `public/app/app.js`): Mini Manager, Football Quiz (Quiz alohida menyu bo'limi emas), Duel, Penalty, Crossbar challenge, Keepy-uppy, Hisobni top va 👥 Do'stlar ligasi; yangi o'yinlar shu ro'yxatga qo'shiladi. Pastki menyu: Home, Games, Community, Profil.
 - 🎮 **Mini Manager — faqat Premium** (SPEC'da hamma uchun): API `requirePremium`, Mini App'da yopiq bo'lim, profilda yopiq blok. Oldin berilgan taxminlar va ballar saqlanadi.
 - 🎁 **Yangi foydalanuvchiga bepul Premium** (standart 3 kun, `settings.welcome_premium_days`, 0 — o'chiq; bot admin → 💎 Tarif sozlamalari): bot yoki Mini App orqali birinchi kirganda bir marta beriladi (`users.welcomePremium`, `premium_purchases.source = 'welcome'`), til tanlagach botda xabar. Testlarda standart 0 (`test/helpers.js`).

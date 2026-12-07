@@ -564,7 +564,7 @@
             if (x.id === 'bonus') { openBot(); return; }
             if (x.id === 'react') { S.tab = 'community'; S.stacks.community = []; render(); return; }
             const g = GAMES.find((y) => y.key === QUEST_GAME[x.id]);
-            if (g) { S.tab = 'games'; S.stacks.games = []; render(); g.open(); }
+            if (g) { S.tab = 'games'; S.stacks.games = []; render(); openGame(g); }
           } },
           el('span', { class: 'qi', text: x.icon }),
           el('span', { class: 'grow' }, el('div', { class: 'qn', text: t(`q_${x.id}`, { n: x.target }) }), el('div', { class: 'qp', text: `${x.progress}/${x.target}` })),
@@ -1233,6 +1233,40 @@
       open: () => push({ render: (v) => { v.append(backBar(`👥 ${t('lg_title')}`)); return renderLeagues(v); } }) },
   ];
 
+  // 📖 "Qanday o'ynaladi?" — har o'yinga birinchi kirganda bir marta (localStorage + Telegram CloudStorage — boshqa qurilmada ham qayta chiqmaydi)
+  const HOWTO_KEY = 'fc_howto';
+  const howtoSeen = new Set();
+  try { JSON.parse(localStorage.getItem(HOWTO_KEY) || '[]').forEach((k) => howtoSeen.add(k)); } catch (e) { /* */ }
+  try {
+    if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
+      tg.CloudStorage.getItem(HOWTO_KEY, (err, v) => { if (!err && v) { try { JSON.parse(v).forEach((k) => howtoSeen.add(k)); } catch (e) { /* */ } } });
+    }
+  } catch (e) { /* */ }
+  function markHowto(key) {
+    howtoSeen.add(key);
+    const v = JSON.stringify([...howtoSeen]);
+    try { localStorage.setItem(HOWTO_KEY, v); } catch (e) { /* */ }
+    try { if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) tg.CloudStorage.setItem(HOWTO_KEY, v); } catch (e) { /* */ }
+  }
+  function showHowto(g) {
+    markHowto(g.key);
+    const m = $('modal');
+    const steps = [1, 2, 3].map((i) => t(`howto_${g.key}_${i}`));
+    m.replaceChildren(el('div', { class: 'sheet howto', style: `--g:${g.grad || 'var(--grad)'}`, onclick: (e) => e.stopPropagation() },
+      el('div', { class: 'howto-head' }, el('span', { class: 'game-ico', text: g.icon }),
+        el('div', null, el('div', { class: 'howto-kicker', text: t('howto_title') }), el('b', { class: 'howto-name', text: g.title() }))),
+      el('ol', { class: 'howto-steps' }, steps.map((x, i) => el('li', null, el('span', { class: 'howto-n', text: String(i + 1) }), el('span', { text: x })))),
+      el('button', { class: 'btn block', text: t('howto_ok'), onclick: () => { haptic(); closeModal(); } })));
+    m.hidden = false;
+    m.onclick = () => { m.hidden = true; };
+  }
+  /** O'yinni ochish; birinchi marta bo'lsa — qisqa ko'rsatma (Premiumsiz yopiq o'yinda ko'rsatilmaydi) */
+  function openGame(g) {
+    g.open();
+    if (howtoSeen.has(g.key) || (g.premium && !S.me.premium)) return;
+    setTimeout(() => showHowto(g), 280);
+  }
+
   // ================= 👥 DO'STLAR LIGASI (sinov)
   function lgError(err) {
     const code = err && err.body && err.body.error;
@@ -1543,10 +1577,10 @@
   function renderGames(view) {
     todayCard(view);
     view.append(el('h2', { style: 'margin:16px 2px 12px', text: t('games_title') }),
-      el('div', { class: 'list' }, GAMES.map((g) => el('button', { class: 'item game-item', type: 'button', onclick: g.open },
-        el('span', { class: 'game-ico', style: `--g:${g.grad || 'var(--grad)'}`, text: g.icon }),
-        el('span', { class: 'grow' }, el('b', { text: g.title() }), el('div', { class: 'small muted', text: g.desc() })),
-        g.premium && !S.me.premium ? el('span', { class: 'badge gold', text: '💎' }) : el('span', { class: 'chev', text: '›' })))));
+      el('div', { class: 'game-list' }, GAMES.map((g) => el('button', { class: 'game-item', type: 'button', style: `--g:${g.grad || 'var(--grad)'}`, onclick: () => openGame(g) },
+        el('span', { class: 'game-ico', text: g.icon }),
+        el('span', { class: 'game-txt' }, el('b', { class: 'game-name', text: g.title() }), el('span', { class: 'game-desc', text: g.desc() })),
+        g.premium && !S.me.premium ? el('span', { class: 'game-lock', text: '💎' }) : el('span', { class: 'game-go', 'aria-hidden': 'true', text: '›' })))));
     // 🏆 Umumiy reyting (hamma o'yinlar points'i) — o'yinlar ro'yxatidan keyin; haftalik va oylik g'oliblar shu bo'yicha
     view.append(prizeBlock('overall'), leaderboardBlock('overall', { limit: 5, periods: ['daily', 'weekly', 'monthly'], title: t('lb_overall_title'), hint: t('lb_overall_hint') }));
   }

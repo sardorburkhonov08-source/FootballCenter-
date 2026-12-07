@@ -100,3 +100,26 @@ test("🎨 brend: logotipdagi \"F\" belgisi bot rasmlarida va Mini App'da; fayll
   const css = await (await fetch(`${base}/app/app.css`)).text();
   assert.ok(css.includes('--brand: #2BD46F') && css.includes("font-family: 'FC Display'"));
 });
+
+test("📖 o'yin ko'rsatmasi: har bir o'yin uchun 3 tilda 3 qadam; tavsiflarda texnik so'z yo'q", () => {
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '..', 'public', 'app');
+  global.window = {};
+  require(path.join(root, 'i18n.js'));
+  const I = Object.values(global.window).find((x) => x && x.DICTS);
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const block = app.slice(app.indexOf('const GAMES = ['), app.indexOf('];', app.indexOf('const GAMES = [')));
+  const keys = [...block.matchAll(/key: '(\w+)'/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 8);
+  for (const lang of ['uz', 'ru', 'en']) {
+    const d = I.DICTS[lang];
+    assert.ok(d.howto_title && d.howto_ok, lang);
+    for (const k of keys) for (const i of [1, 2, 3]) assert.ok(d[`howto_${k}_${i}`], `${lang} howto_${k}_${i}`);
+    for (const [k, v] of Object.entries(d)) {
+      if (/^games_\w+_desc$/.test(k)) assert.doesNotMatch(v, /sinov|тест|beta|1v1/i, `${lang} ${k}`);
+    }
+  }
+  assert.ok(app.includes('function openGame(g)') && app.includes("'fc_howto'"));
+  delete global.window;
+});
