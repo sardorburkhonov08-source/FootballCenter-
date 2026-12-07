@@ -51,10 +51,11 @@ function publicPrediction(p) {
 /** Joriy hafta o'yinlari + kelgusi o'yinlar + oxirgi tugaganlar */
 async function listGames(user) {
   const w = weekRange();
+  // Faqat joriy (va kelgusi) hafta o'yinlari: hafta tugab, haftalik g'olib aniqlangach (seshanba 12:00) o'tgan o'yinlar ro'yxatdan chiqadi
   const games = await db.many(
     `SELECT * FROM mini_manager_games
-     WHERE (week_start = $1) OR status = 'upcoming' OR kickoff_at > now() - interval '14 days'
-     ORDER BY kickoff_at DESC LIMIT 30`,
+     WHERE week_start >= $1 OR kickoff_at >= $1
+     ORDER BY (status = 'upcoming') DESC, kickoff_at LIMIT 30`,
     [w.start],
   );
   const preds = games.length ? await db.many('SELECT * FROM mini_manager_predictions WHERE user_id = $1 AND game_id = ANY($2)', [user.id, games.map((g) => g.id)]) : [];

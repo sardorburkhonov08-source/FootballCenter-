@@ -7,7 +7,7 @@
 const db = require('../db/pool');
 const football = require('./football');
 const settings = require('./settings');
-const { ymd } = require('./time');
+const { ymd, weekRange } = require('./time');
 
 class ScoreError extends Error {}
 
@@ -72,9 +72,11 @@ async function removeGame(id) {
 // ---------- Foydalanuvchi
 /** Kelgusi va boshlangan o'yinlar + oxirgi 3 kunda tugaganlar */
 async function listGames(user) {
+  // Faqat joriy hafta (seshanba 12:00 dan) va kelgusi o'yinlar: hafta tugagach o'tgan o'yinlar ro'yxatdan chiqadi
   const games = await db.many(
-    `SELECT * FROM score_games WHERE status <> 'finished' OR kickoff_at > now() - interval '3 days'
+    `SELECT * FROM score_games WHERE kickoff_at >= $1
      ORDER BY (status = 'finished'), kickoff_at LIMIT 60`,
+    [weekRange().start],
   );
   const preds = games.length
     ? await db.many('SELECT * FROM score_predictions WHERE user_id = $1 AND game_id = ANY($2::int[])', [user.id, games.map((g) => g.id)])
