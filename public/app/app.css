@@ -801,14 +801,13 @@ h2::before { content: ''; flex: none; width: 18px; height: 6px; background: var(
 .prof-head { position: relative; overflow: hidden; }
 .prof-head::before { content: ''; position: absolute; left: 0; top: 0; width: 110px; height: 5px; background: var(--brand); transform: skewX(-40deg); transform-origin: left top; }
 
-/* --- 🎮 O'yinlar ro'yxati: kartochka, rangli ikonka, chapda o'yin rangidagi chiziq */
+/* --- 🎮 O'yinlar ro'yxati: kartochka, rangli ikonka (chapdagi rangli chiziq yo'q — egasi talabi) */
 .game-list { display: grid; gap: 10px; }
 .game-item {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
   padding: 14px 14px 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--border); color: inherit;
   transition: transform .15s, border-color .15s;
 }
-.game-item::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: var(--g); }
 .game-item::after { content: ''; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: var(--g); opacity: .07; pointer-events: none; }
 .game-item:active { transform: scale(.98); border-color: rgba(43, 212, 111, .45); }
 .game-ico {
