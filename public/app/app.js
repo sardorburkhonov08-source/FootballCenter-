@@ -980,7 +980,6 @@
         el('div', null, crest(m.away.crest, null, m.away.name), el('div', { style: 'font-weight:700', text: m.away.name }))));
     const keys = ['statistics', 'lineups', 'events'].filter((k) => m.tabs && m.tabs[k]);
     box.replaceChildren(head);
-    if (m.state === 'live') head.append(el('div', { class: 'live-auto small', text: t('live_auto') }));
     if (!keys.length) { box.append(el('div', { class: 'card center muted', style: 'margin-top:10px', text: t('no_details') })); return; }
     if (!keys.includes(cur)) cur = keys[0];
     const tabs = el('div', { class: 'tabs', style: 'margin-top:12px' });
