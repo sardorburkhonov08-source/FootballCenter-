@@ -198,7 +198,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .slot { flex: 1 1 0; min-width: 0; max-width: 120px; }
 .slot select { width: 100%; height: 40px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 12px; padding: 0 4px; text-align: center; text-overflow: ellipsis; }
 .slot select.filled { border-color: var(--accent); }
-.slot .pos { display: block; text-align: center; font-size: 10px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+.slot .pos { display: block; text-align: center; font-size: 10px; line-height: 1.15; color: var(--muted); font-weight: 600; margin-bottom: 3px; overflow-wrap: anywhere; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin: 10px 0 4px; }
 .score-in { display: flex; align-items: center; gap: 10px; justify-content: center; }
