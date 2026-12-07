@@ -87,7 +87,7 @@
     err_bad_lineup: "⚠️ Har bir jamoa uchun 11 ta turli futbolchi tanlang", err_winner_mismatch: "⚠️ G'olib aniq hisobga mos kelmayapti",
     err_bad_score: '⚠️ Aniq hisobni kiriting', err_bad_tactic: '⚠️ Taktikani tanlang', err_squad: "⚠️ Tarkib ma'lumotlarini olib bo'lmadi",
     err_bad_pick: "⚠️ Futbolchi tanlovi noto'g'ri", err_bad_winner: "⚠️ G'olibni tanlang",
-    pos_GK: 'DR', pos_DEF: 'HM', pos_MID: 'YH', pos_FWD: 'HJ',
+    pos_GK: 'darvozabon', pos_DEF: 'himoyachi', pos_MID: 'yarim himoyachi', pos_FWD: 'hujumchi',
     lb_title: '🏆 Reyting', lb_overall_title: '🏆 Umumiy reyting', lb_overall_hint: "Hamma o'yinlarda to'plangan points. Haftalik va oylik g'oliblar shu reyting bo'yicha aniqlanadi.", lb_daily: 'Bugun', lb_all: 'Hammasi (TOP {n})', lb_weekly: 'Haftalik', lb_monthly: 'Oylik', lb_empty: "📭 Hali ball to'plaganlar yo'q",
     lb_me: "📍 Sizning o'rningiz: {place} · {points} ball", lb_points: '{points} ball',
     prize_title: '🎁 Sovrin', prize_weekly: 'Haftalik sovrin', prize_monthly: 'Oylik sovrin',
@@ -127,6 +127,7 @@
     howto_leagues_1: "➕ O'z ligangizni oching yoki do'stingizning havolasi orqali qo'shiling",
     howto_leagues_2: "📤 Havolani do'stlaringizga yuboring",
     howto_leagues_3: "🏆 Reytingda hamma o'yinlarda to'plangan points solishtiriladi",
+    pick_search: "🔍 Qidirish", pick_empty: "Hech narsa topilmadi",
   };
 
   const ru = {
@@ -216,7 +217,7 @@
     err_bad_lineup: '⚠️ Выберите 11 разных игроков для каждой команды', err_winner_mismatch: '⚠️ Победитель не совпадает с точным счётом',
     err_bad_score: '⚠️ Укажите точный счёт', err_bad_tactic: '⚠️ Выберите тактику', err_squad: '⚠️ Не удалось загрузить составы',
     err_bad_pick: '⚠️ Неверный выбор игрока', err_bad_winner: '⚠️ Выберите победителя',
-    pos_GK: 'ВР', pos_DEF: 'ЗЩ', pos_MID: 'ПЗ', pos_FWD: 'НП',
+    pos_GK: 'вратарь', pos_DEF: 'защитник', pos_MID: 'полузащитник', pos_FWD: 'нападающий',
     lb_title: '🏆 Рейтинг', lb_overall_title: '🏆 Общий рейтинг', lb_overall_hint: 'Points, набранные во всех играх. Победители недели и месяца определяются по этому рейтингу.', lb_daily: 'Сегодня', lb_all: 'Все (ТОП {n})', lb_weekly: 'Неделя', lb_monthly: 'Месяц', lb_empty: '📭 Пока никто не набрал баллов',
     lb_me: '📍 Ваше место: {place} · {points} баллов', lb_points: '{points} баллов',
     prize_title: '🎁 Приз', prize_weekly: 'Приз недели', prize_monthly: 'Приз месяца',
@@ -256,6 +257,7 @@
     howto_leagues_1: "➕ Создайте свою лигу или вступите по ссылке друга",
     howto_leagues_2: "📤 Отправьте ссылку друзьям",
     howto_leagues_3: "🏆 В рейтинге сравниваются points из всех игр",
+    pick_search: "🔍 Поиск", pick_empty: "Ничего не найдено",
   };
 
   const en = {
@@ -345,7 +347,7 @@
     err_bad_lineup: '⚠️ Pick 11 different players for each team', err_winner_mismatch: "⚠️ The winner doesn't match the exact score",
     err_bad_score: '⚠️ Enter the exact score', err_bad_tactic: '⚠️ Choose a tactic', err_squad: '⚠️ Could not load squads',
     err_bad_pick: '⚠️ Invalid player choice', err_bad_winner: '⚠️ Choose the winner',
-    pos_GK: 'GK', pos_DEF: 'DF', pos_MID: 'MF', pos_FWD: 'FW',
+    pos_GK: 'goalkeeper', pos_DEF: 'defender', pos_MID: 'midfielder', pos_FWD: 'forward',
     lb_title: '🏆 Leaderboard', lb_overall_title: '🏆 Overall ranking', lb_overall_hint: 'Points earned across all games. Weekly and monthly winners are decided by this ranking.', lb_daily: 'Today', lb_all: 'Show all (TOP {n})', lb_weekly: 'Weekly', lb_monthly: 'Monthly', lb_empty: '📭 No points scored yet',
     lb_me: '📍 Your place: {place} · {points} pts', lb_points: '{points} pts',
     prize_title: '🎁 Prize', prize_weekly: 'Weekly prize', prize_monthly: 'Monthly prize',
@@ -385,6 +387,7 @@
     howto_leagues_1: "➕ Start your own league or join with a friend's link",
     howto_leagues_2: "📤 Send the link to your friends",
     howto_leagues_3: "🏆 The table compares points from all games",
+    pick_search: "🔍 Search", pick_empty: "Nothing found",
   };
 
   const uzCyrl = {};

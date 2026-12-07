@@ -123,3 +123,13 @@ test("📖 o'yin ko'rsatmasi: har bir o'yin uchun 3 tilda 3 qadam; tavsiflarda t
   assert.ok(app.includes('function openGame(g)') && app.includes("'fc_howto'"));
   delete global.window;
 });
+
+test("🔽 Mini App: oddiy <select> o'rniga tanlash oynasi (taktikada maydon sxemasi, qidiruv)", () => {
+  const fs = require('fs');
+  const path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'public', 'app', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'app', 'app.css'), 'utf8');
+  assert.ok(app.includes('function enhanceSelect(sel)') && app.includes('new MutationObserver') && app.includes("new Event('change'"));
+  assert.ok(app.includes('function formationMini(f)') && css.includes('select.pick-native { display: none !important; }'));
+  assert.ok(!/class: [^}]*'empty'/.test(app.slice(app.indexOf('function syncPickBtn'), app.indexOf('function enhanceSelect'))), "'.empty' umumiy klassi bilan to'qnashmasin");
+});
