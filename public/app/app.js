@@ -1185,7 +1185,20 @@
             el('span', { class: 'pl', text: r.place === 1 ? '🥇' : r.place === 2 ? '🥈' : r.place === 3 ? '🥉' : r.place }),
             el('span', { class: 'grow ellipsis', text: r.name }), el('span', { class: 'pts', text: r.points })));
         }
-        if (d.me && !rows.some((r) => r.me) && !podium.some((r) => r.me)) list.append(el('div', { class: 'lb-row me' }, el('span', { class: 'grow', text: t('lb_me', { place: d.me.place, points: d.me.points }) })));
+        // 📍 O'z o'rni: ko'rinmasa — "⋯" dan keyin atrofidagi raqiblar bilan; points bo'lmasa — tushuntirish
+        const shown = podium.concat(rows);
+        const lastShown = shown.length ? shown[shown.length - 1].place : 0;
+        if (d.me && !shown.some((r) => r.me)) {
+          const near = (d.around || []).filter((r) => r.place > lastShown);
+          if (near.length && near[0].place > lastShown + 1) list.append(el('div', { class: 'lb-gap', text: '⋯' }));
+          for (const r of near) {
+            list.append(el('div', { class: `lb-row${r.me ? ' me' : ''}` },
+              el('span', { class: 'pl', text: r.place }), el('span', { class: 'grow ellipsis', text: r.name }), el('span', { class: 'pts', text: r.points })));
+          }
+          if (!near.some((r) => r.me)) list.append(el('div', { class: 'lb-row me' }, el('span', { class: 'grow', text: t('lb_me', { place: d.me.place, points: d.me.points }) })));
+        }
+        if (d.me) list.append(el('div', { class: 'small muted center', style: 'margin-top:8px', text: t('lb_me_total', { place: d.me.place, total: d.me.total }) }));
+        else if (d.top.length) list.append(el('div', { class: 'lb-none', text: t('lb_me_none') }));
         if (rows.length < rest.length) list.append(el('button', { class: 'btn ghost block', style: 'margin-top:8px;height:38px', text: t('lb_all', { n: d.top.length }), onclick: () => { wrap.expanded = true; draw(); } }));
       } catch (err) { list.replaceChildren(errorBox(err, draw)); }
     };

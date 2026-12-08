@@ -37,6 +37,14 @@ test("umumiy reyting har o'yin points'ini qo'shadi; har o'yinning o'z reytingi a
   }
   const me = (await call('/api/leaderboard/overall/daily', 7701)).body.me;
   assert.deepStrictEqual([me.place, me.points], [2, 5]);
+  // 📍 O'z o'rni: jami ishtirokchilar va atrofidagi raqiblar; points bo'lmasa me = null, total bor
+  const mine = (await call('/api/leaderboard/overall/daily', 7701)).body;
+  assert.strictEqual(mine.total, 2);
+  assert.deepStrictEqual(mine.around.map((x) => [x.place, x.points, x.me]), [[1, 8, false], [2, 5, true]]);
+  const none = (await call('/api/leaderboard/overall/daily', 7703)).body;
+  assert.deepStrictEqual([none.me, none.total, none.around], [null, 2, []]);
+  const cut = await leaderboard.board('overall', 'daily', a, 1);
+  assert.deepStrictEqual([cut.top.length, cut.me.place, cut.around.length], [1, 2, 2], "TOP'dan tashqarida ham o'rni va qo'shnilari");
   assert.strictEqual((await call('/api/leaderboard/overall/yearly', 7701)).status, 404);
 });
 

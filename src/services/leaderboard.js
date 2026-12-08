@@ -171,8 +171,12 @@ async function board(kind, period, userId, top = 30) {
   const photos = slice.length ? new Map((await db.many('SELECT id, photo_url FROM users WHERE id = ANY($1::bigint[])', [slice.map((x) => x.id)])).map((x) => [Number(x.id), x.photo_url])) : new Map();
   const list = slice.map((row, i) => ({ place: i + 1, name: label(row, kind), points: row.points, me: row.id === userId, photo: photos.get(Number(row.id)) || null }));
   const idx = rows.findIndex((row) => row.id === userId);
+  // O'z o'rni atrofidagi raqiblar (2 tepada, 2 pastda) — TOP'dan tashqaridagilar ham o'rnini ko'rsin
+  const from = Math.max(0, idx - 2);
+  const around = idx === -1 ? [] : rows.slice(from, idx + 3)
+    .map((row, i) => ({ place: from + i + 1, name: label(row, kind), points: row.points, me: row.id === userId }));
   return {
-    period, start: r.start, end: r.end, top: list,
+    period, start: r.start, end: r.end, top: list, total: rows.length, around,
     me: idx === -1 ? null : { place: idx + 1, points: rows[idx].points, total: rows.length },
   };
 }

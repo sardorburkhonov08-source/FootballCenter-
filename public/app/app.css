@@ -184,6 +184,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .lb-row .pl { width: 28px; font-weight: 800; color: var(--muted); text-align: center; }
 .lb-row.top1 .pl { color: var(--gold); }
 .lb-row.me { background: rgba(43, 212, 111, .08); border-radius: 10px; padding-left: 6px; padding-right: 6px; }
+.lb-gap { text-align: center; color: var(--muted); font-weight: 800; letter-spacing: 4px; padding: 2px 0; }
+.lb-none { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .lb-row .pts { font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
 
 /* ---------- Sovrin bloki (bannerdan kichik) */
