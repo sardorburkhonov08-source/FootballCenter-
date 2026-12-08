@@ -409,3 +409,16 @@ test("Tarif bo'limida 📊 Taqqoslash yo'q (egasi talabi)", async () => {
   await h.click(OWNER, 'a:tariff');
   assert.ok(!h.buttons().some((b) => b.callback_data === 'at:tariff_compare'), 'admin panelda ham yo\'q');
 });
+
+test("tushunilmagan xabar: yashil 🚀 Web sahifa tugmasi birinchi qatorda; /Start katta harf bilan ham ishlaydi", async () => {
+  await h.text(U, 'salom qalesan');
+  const m = h.calls.filter((c) => c.method === 'sendMessage' && c.payload.chat_id === U).pop();
+  assert.match(m.payload.text, /^🤔/);
+  const first = m.payload.reply_markup.inline_keyboard[0][0];
+  assert.strictEqual(first.style, 'success');
+  assert.ok(first.web_app || first.callback_data === 'm:webapp_missing');
+  const before = h.calls.length;
+  await h.text(U, '/Start');
+  const after = h.calls.slice(before).filter((c) => c.payload && c.payload.chat_id === U);
+  assert.ok(after.length && !after.some((c) => /^🤔/.test(c.payload.text || '')), '/Start tushunildi');
+});

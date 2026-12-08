@@ -68,15 +68,16 @@ function langKb() {
   return kb(grid(LANGS.map((l) => btn(LANG_NAMES[l], `lang:${l}`))));
 }
 
-function mainMenuKb(lang, user) {
+function mainMenuKb(lang, user, { web = false } = {}) {
   const L = (k) => t(lang, k);
   const rows = [
+    ...(web ? [[webBtn(lang)]] : []),
     [btn(L('btn_balance'), 'm:balance'), btn(L('btn_profile'), 'm:profile')],
     [btn(L('btn_donate'), 'm:donate'), btn(L('btn_rules'), 'm:rules')],
     [btn(L('btn_tariff'), 'm:tariff'), btn(L('btn_settings'), 'm:settings')],
     [btn(L('btn_help'), 'm:help'), btn(L('btn_ai'), 'm:ai')],
   ];
-  // 🌐 Web App tugmasi asosiy menyuda yo'q — u boshlang'ich ekranda (showHome), egasi talabi
+  // 🌐 Web App tugmasi asosiy menyuda yo'q — boshlang'ich ekranda (showHome) va "Buyruq tushunilmadi" xabarida (web: true), egasi talabi
   if (users.isAdmin(user)) rows.push([btn(L('btn_admin'), 'm:admin')]);
   return kb(rows);
 }
@@ -105,11 +106,13 @@ async function showMenu(ctx) {
  * 🏁 Boshlang'ich ekran (/start va til tanlagandan keyin): ikki tugma — 🚀 Web sahifaga kirish (yashil, birinchi)
  * va 📋 Asosiy menyu (botdagi bo'limlar).
  */
-function homeKb(lang) {
-  const web = config.webAppUrl
+function webBtn(lang) {
+  return config.webAppUrl
     ? { text: t(lang, 'btn_home_webapp'), web_app: { url: `${config.webAppUrl}/` }, style: 'success' }
     : { text: t(lang, 'btn_home_webapp'), callback_data: 'm:webapp_missing', style: 'success' };
-  return kb([[web], [btn(t(lang, 'btn_home_menu'), 'm:main')]]);
+}
+function homeKb(lang) {
+  return kb([[webBtn(lang)], [btn(t(lang, 'btn_home_menu'), 'm:main')]]);
 }
 async function showHome(ctx, { fresh = false } = {}) {
   const caption = t(ctx.lang, 'home_title', { name: ctx.from.first_name || '' });
@@ -132,4 +135,4 @@ function duration(lang, ms) {
   return h ? t(lang, 'dur_hm', { h, m }) : t(lang, 'dur_m', { m });
 }
 
-module.exports = { btn, urlBtn, kb, grid, HTML, replyFx, show, showPhoto, replyLong, backKb, cancelKb, langKb, mainMenuKb, showMenu, homeKb, showHome, duration };
+module.exports = { btn, urlBtn, kb, grid, HTML, replyFx, show, showPhoto, replyLong, backKb, cancelKb, langKb, mainMenuKb, showMenu, webBtn, homeKb, showHome, duration };

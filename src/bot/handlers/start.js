@@ -138,6 +138,8 @@ async function onStart(ctx) {
 
 function register(bot) {
   bot.command('start', onStart);
+  // /Start, /START — katta harf bilan yozilsa ham ishlaydi
+  bot.hears(/^\/start(?:@\w+)?(?:\s+(\S+))?\s*$/i, (ctx) => { ctx.match = ctx.match[1] || ''; return onStart(ctx); });
 
   bot.callbackQuery('sub:check', async (ctx) => {
     const missing = await missingChannels(ctx);

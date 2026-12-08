@@ -100,7 +100,7 @@ function createBot(token = config.botToken, botConfig = {}) {
       }
     }
     if (!ctx.user.language) return ctx.reply(require('../i18n').LANG_PROMPT, { reply_markup: ui.langKb() });
-    return ctx.reply(t(ctx.lang, 'unknown'), { ...ui.HTML, reply_markup: ui.mainMenuKb(ctx.lang, ctx.user) });
+    return ctx.reply(t(ctx.lang, 'unknown'), { ...ui.HTML, reply_markup: ui.mainMenuKb(ctx.lang, ctx.user, { web: true }) });
   });
 
   // Eskirgan/noma'lum tugmalar
