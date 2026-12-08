@@ -9,7 +9,7 @@ function range(period, date = new Date()) {
 // 🏆 Umumiy reyting (egasi talabi bilan): hamma o'yinlar points'i yig'indisi — faqat foydalanuvchining o'zi to'plagani
 // (community bunga kirmaydi). Haftalik va oylik g'oliblar shu reyting bo'yicha aniqlanadi.
 // admin — ⭐ admin qo'shgan/olib tashlagan points (point_adjustments; manfiy bo'lishi mumkin)
-const GAME_KINDS = ['manager', 'quiz', 'score', 'duel', 'penalty', 'crossbar', 'keepy', 'quest', 'poll', 'admin'];
+const GAME_KINDS = ['manager', 'quiz', 'score', 'duel', 'penalty', 'crossbar', 'keepy', 'combo', 'quest', 'poll', 'admin'];
 
 // Reyting hisoblash og'ir (barcha javoblarni yig'adi). Natija 30 soniya umumiy keshda saqlanadi:
 // minglab foydalanuvchi bir vaqtda ochsa ham bazada bitta hisob-kitob bajariladi.
@@ -97,6 +97,17 @@ async function computeRanking(kind, r) {
        GROUP BY u.id HAVING sum(g.points) > 0
        ORDER BY points DESC, last_at ASC`,
       [r.start, r.end, kind],
+    );
+  }
+  if (kind === 'combo') {   // 🧩 Kombo
+    return db.many(
+      `SELECT u.id, u.telegram_id, u.first_name, u.last_name, u.username, u.coach_name,
+              sum(g.points)::int AS points, max(g.finished_at) AS last_at
+       FROM combo_games g JOIN users u ON u.id = g.user_id
+       WHERE g.status = 'finished' AND g.finished_at >= $1 AND g.finished_at < $2 AND NOT u.is_blocked
+       GROUP BY u.id HAVING sum(g.points) > 0
+       ORDER BY points DESC, last_at ASC`,
+      [r.start, r.end],
     );
   }
   if (kind === 'penalty') {

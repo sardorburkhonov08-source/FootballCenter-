@@ -869,3 +869,73 @@ select.pick-native { display: none !important; }
 .pk-tile b { color: var(--text); font-size: 14px; }
 .pk-tile.on { border-color: var(--brand); background: rgba(43, 212, 111, .12); color: var(--brand); }
 .pk-mini svg { display: block; width: 44px; height: 64px; }
+
+/* ================= 🧩 KOMBO — uchtadan qatorga tizish (taxta, plitkalar, animatsiyalar) */
+:root { --kmb-g: linear-gradient(135deg, #2BD46F, #0f5132); }
+.kmb-intro { text-align: center; }
+.kmb-hero { display: flex; justify-content: center; gap: 8px; margin: 4px 0 2px; }
+.kmb-hero .kmb-cell { width: 48px; height: 48px; animation: kmbBob 2.4s ease-in-out var(--d, 0s) infinite; }
+@keyframes kmbBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.kmb-cell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+  border-radius: 22%; background: linear-gradient(160deg, #1d1f1e, #111312); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -2px 0 rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35); }
+:root[data-theme="light"] .kmb-cell { background: linear-gradient(160deg, #262827, #151716); }
+.kmb-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.kmb-hero .kmb-ico { font-size: 26px; }
+.kmb-fc { width: 76%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4ff08f, #2BD46F 45%, #157a40 100%);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.85) inset, 0 0 14px rgba(43,212,111,.55); }
+.kmb-fc img { width: 62%; transform: translate(4%, -2%); filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.kmb-n { position: absolute; right: -10px; bottom: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #e5534b; color: #fff;
+  font: 800 11px/18px Inter, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #111; }
+.kmb-n.ice { background: #e9f5ef; color: #0A0A0A; }
+
+.kmb-game { padding: 4px 2px 0; user-select: none; -webkit-user-select: none; }
+.kmb-score { text-align: center; font: 800 64px/1 Inter, sans-serif; letter-spacing: -2px; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+.kmb-clock { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; color: var(--muted); font-size: 13px; letter-spacing: .5px; }
+.kmb-time { font-size: 30px; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.kmb-time.low { color: var(--danger); animation: kmbPulse .5s ease-in-out infinite alternate; }
+@keyframes kmbPulse { to { transform: scale(1.08); } }
+.kmb-bar { height: 6px; border-radius: 3px; background: var(--surface2); margin: 6px 0 18px; overflow: hidden; }
+.kmb-bar i { display: block; height: 100%; width: 100%; background: var(--brand, #2BD46F); border-radius: 3px; box-shadow: 0 0 10px rgba(43,212,111,.6); }
+.kmb-wrap { position: relative; }
+.kmb-board { position: relative; width: 100%; aspect-ratio: 7 / 8; touch-action: none; }
+.kmb-board.done { filter: saturate(.4) brightness(.7); transition: filter .4s; }
+.kmb-tile { position: absolute; left: 0; top: 0; padding: 3px; transition: transform .17s cubic-bezier(.3, .7, .4, 1); will-change: transform; }
+.kmb-tile .kmb-ico { font-size: clamp(22px, 7.4vw, 34px); }
+.kmb-tile.hot .kmb-cell { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 14px rgba(43,212,111,.35); }
+.kmb-tile.bomb .kmb-cell { animation: kmbTick 1s ease-in-out infinite; }
+@keyframes kmbTick { 50% { box-shadow: 0 0 0 2px rgba(229,83,75,.7), 0 0 16px rgba(229,83,75,.45); } }
+.kmb-tile.ice .kmb-cell { background: linear-gradient(160deg, #dff3ea, #a9cbbd); }
+.kmb-tile.frozen .kmb-cell::after { content: '❄'; position: absolute; inset: 0; border-radius: inherit; display: flex; align-items: flex-start; justify-content: flex-end;
+  padding: 2px 4px; font-size: 11px; color: #fff; background: rgba(233,245,239,.28); box-shadow: inset 0 0 0 1.5px rgba(233,245,239,.7); }
+.kmb-tile.sel .kmb-cell { box-shadow: 0 0 0 3px var(--brand, #2BD46F), 0 0 18px rgba(43,212,111,.6); transform: scale(1.06); }
+.kmb-tile.pop { transition: transform .2s, opacity .2s; }
+.kmb-tile.pop .kmb-cell { animation: kmbPop .2s ease-in forwards; }
+@keyframes kmbPop { 0% { transform: scale(1); } 40% { transform: scale(1.18); filter: brightness(1.8); } 100% { transform: scale(0); opacity: 0; } }
+.kmb-fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.kmb-float { position: absolute; transform: translate(-50%, -50%); font: 900 20px Inter, sans-serif; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.7); white-space: nowrap;
+  animation: kmbFloat .9s ease-out forwards; }
+.kmb-float.chain { color: var(--gold); font-size: 24px; }
+.kmb-float.time { color: var(--brand, #2BD46F); font-size: 18px; }
+.kmb-float.spawn, .kmb-float.ice { font-size: 30px; }
+@keyframes kmbFloat { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -170%) scale(1); } }
+.kmb-blast-row, .kmb-blast-col { position: absolute; background: radial-gradient(closest-side, rgba(255,240,200,.95), rgba(242,201,76,.5) 60%, rgba(242,201,76,0)); animation: kmbBlast .45s ease-out forwards; }
+.kmb-blast-row { left: -6%; right: -6%; }
+.kmb-blast-col { top: -6%; bottom: -6%; }
+@keyframes kmbBlast { from { opacity: 1; transform: scale(1, .4); } to { opacity: 0; transform: scale(1.05, 1.4); } }
+.kmb-over { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); padding: 14px 22px; border-radius: 16px; background: rgba(10,10,10,.88);
+  border: 1px solid var(--border); font: 900 26px Inter, sans-serif; white-space: nowrap; animation: kmbFloatIn .35s ease-out; }
+@keyframes kmbFloatIn { from { opacity: 0; transform: translate(-50%, -30%) scale(.8); } }
+.kmb-foot { display: flex; justify-content: space-between; margin: 16px 2px 6px; }
+.kmb-foot span { display: block; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+.kmb-foot b { font-size: 30px; font-weight: 900; }
+.kmb-chain { color: var(--gold); }
+/* Qoidalar oynasi */
+.kmb-rules { max-height: 86vh; overflow-y: auto; }
+.kmb-steps li { gap: 12px; }
+.kmb-steps li b { display: block; margin-bottom: 3px; }
+.kmb-prow { display: flex; align-items: center; gap: 12px; padding: 6px 2px; }
+.kmb-prow .kmb-cell { width: 46px; height: 46px; flex: none; }
+.kmb-prow .kmb-ico { font-size: 24px; }
+.kmb-tag { padding: 4px 10px; border-radius: 12px; background: var(--surface2); font-weight: 800; font-size: 12.5px; color: var(--text); }
+.kmb-tag.hot { background: var(--brand, #2BD46F); color: #04130A; }
+.kmb-cell.cold { background: linear-gradient(160deg, #dff3ea, #a9cbbd); }

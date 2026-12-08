@@ -38,7 +38,7 @@ const SECTIONS = {
   fancard: { title: 'a_btn_fancard_settings', keys: ['fan_card_club_change_price', 'fan_card_first_fans'] },
   community: { title: 'a_btn_community_settings', keys: ['community_extra_price'] },
   channel: { title: 'a_btn_channel', keys: ['channel_post_id', 'channel_lang', 'channel_daily_enabled', 'channel_daily_hour', 'channel_winner_enabled'] },
-  games: { title: 'a_btn_games_settings', keys: ['onboarding_enabled', 'leagues_enabled', 'leagues_max_members', 'leagues_max_per_user', 'menu_image_enabled', 'digest_hour', 'group_quiz_enabled', 'group_quiz_hour', 'poll_enabled', 'poll_points', 'fav_team_notify', 'fav_team_check_seconds', 'quest_reward_points', 'quest_streak_bonus', 'quest_streak_max', 'duel_win_points', 'duel_draw_points', 'duel_daily_limit', 'penalty_win_points', 'penalty_draw_points', 'penalty_daily_games', 'arcade_win_points', 'arcade_draw_points', 'arcade_daily_games', 'arcade_pvp_win_points', 'arcade_pvp_draw_points', 'arcade_pvp_daily_limit'] },
+  games: { title: 'a_btn_games_settings', keys: ['onboarding_enabled', 'leagues_enabled', 'leagues_max_members', 'leagues_max_per_user', 'menu_image_enabled', 'digest_hour', 'group_quiz_enabled', 'group_quiz_hour', 'poll_enabled', 'poll_points', 'fav_team_notify', 'fav_team_check_seconds', 'quest_reward_points', 'quest_streak_bonus', 'quest_streak_max', 'duel_win_points', 'duel_draw_points', 'duel_daily_limit', 'penalty_win_points', 'penalty_draw_points', 'penalty_daily_games', 'arcade_win_points', 'arcade_draw_points', 'arcade_daily_games', 'arcade_pvp_win_points', 'arcade_pvp_draw_points', 'arcade_pvp_daily_limit', 'combo_daily_games', 'combo_score_per_point', 'combo_max_points'] },
 };
 
 function fmtValue(lang, key, v) {

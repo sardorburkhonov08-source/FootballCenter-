@@ -12,7 +12,7 @@
     me: null, botUsername: null, tab: 'home', homeSub: 'matches', date: null,
     stacks: { home: [], games: [], community: [], profile: [] },
     scores: {},
-    lb: { overall: 'daily', manager: 'weekly', quiz: 'weekly', score: 'weekly', duel: 'weekly', penalty: 'weekly', crossbar: 'weekly', keepy: 'weekly' },
+    lb: { overall: 'daily', manager: 'weekly', quiz: 'weekly', score: 'weekly', duel: 'weekly', penalty: 'weekly', crossbar: 'weekly', keepy: 'weekly', combo: 'weekly' },
     prizeRotate: 15,
     expanded: new Set(),
   };
@@ -364,6 +364,11 @@
       save: () => { tone(330, 0.25, { type: 'sawtooth', vol: 0.08, slide: -150 }); },
       whistle: () => { tone(2600, 0.18, { vol: 0.08 }); tone(2600, 0.32, { vol: 0.08, delay: 0.22 }); },
       tick: () => tone(880, 0.05, { type: 'square', vol: 0.05 }),
+      pop: () => tone(620, 0.09, { type: 'triangle', vol: 0.12, slide: 260 }),
+      pop2: () => tone(780, 0.1, { type: 'triangle', vol: 0.13, slide: 340 }),
+      pop3: () => { tone(920, 0.1, { type: 'triangle', vol: 0.13, slide: 400 }); tone(1240, 0.12, { type: 'triangle', vol: 0.1, delay: 0.06 }); },
+      blast: () => { noise(0.4, 0.5); tone(110, 0.35, { type: 'sawtooth', vol: 0.18, slide: -70 }); },
+      freeze: () => tone(2100, 0.3, { vol: 0.05, slide: -1200 }),
       win: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.15, delay: i * 0.12 })); },
       lose: () => { tone(300, 0.3, { type: 'triangle', vol: 0.12, slide: -120 }); tone(200, 0.4, { type: 'triangle', vol: 0.1, delay: 0.25, slide: -80 }); },
     };
@@ -372,7 +377,7 @@
       set(v) { try { localStorage.setItem('fc_sound', v ? 'on' : 'off'); } catch (e) { /* */ } },
       play(name) {
         // 📳 Ovoz bilan birga tebranish (ovoz o'chiq bo'lsa ham)
-        const hp = { kick: 'medium', goal: 'success', save: 'warning', win: 'success', lose: 'error', whistle: 'rigid' }[name];
+        const hp = { kick: 'medium', goal: 'success', save: 'warning', win: 'success', lose: 'error', whistle: 'rigid', pop: 'light', pop2: 'light', pop3: 'medium', blast: 'heavy', freeze: 'warning' }[name];
         if (hp) haptic(hp);
         if (!on()) return;
         try { play[name] && play[name](); } catch (e) { /* */ }
@@ -1318,6 +1323,8 @@
       open: () => push({ render: (v) => { v.append(backBar(`💥 ${t('cb_title')}`)); return renderArcade(v, 'crossbar'); } }) },
     { key: 'keepy', grad: 'linear-gradient(135deg,#e9e4d0,#a89f7d)', icon: '⚽', title: () => t('ku_title'), desc: () => t('games_ku_desc'), premium: true,
       open: () => push({ render: (v) => { v.append(backBar(`⚽ ${t('ku_title')}`)); return renderArcade(v, 'keepy'); } }) },
+    { key: 'combo', grad: 'linear-gradient(135deg,#2BD46F,#0f5132)', icon: '🧩', title: () => t('kmb_title'), desc: () => t('games_kmb_desc'), premium: true,
+      open: () => push({ render: (v) => { v.append(backBar(`🧩 ${t('kmb_title')}`)); return renderCombo(v); } }) },
     { key: 'score', grad: 'linear-gradient(135deg,#c084fc,#7c3aed)', icon: '🎯', title: () => t('sp_title'), desc: () => t('games_sp_desc'), premium: true,
       open: () => push({ render: (v) => { v.append(backBar(`🎯 ${t('sp_title')}`)); return renderScorePredict(v); } }) },
     { key: 'leagues', grad: 'linear-gradient(135deg,#5eead4,#0f766e)', icon: '👥', title: () => t('lg_title'), desc: () => t('games_lg_desc'), premium: false,
@@ -2179,6 +2186,293 @@
     reset();
     draw();
     box.replaceChildren(el('div', { class: 'card' }, score, prompt, pitch), after);
+  }
+
+  // ================= 🧩 KOMBO — futbol buyumlarini uchtadan qatorga tizish, 60 soniya (faqat Premium)
+  // O'yin mexanizmi — /app/combo-engine.js (window.FCCombo): server ham xuddi shu kod bilan yurishlarni qayta o'ynab,
+  // ochkoni o'zi hisoblaydi. Bu yerda faqat chizish, animatsiya va boshqaruv.
+  const KMB_ICON = { boot: '👟', glove: '🧤', flag: '🚩', shirt: '👕' };
+  function kmbPiece(x) {
+    if (!x) return null;
+    if (x.k === 'bomb') return el('span', { class: 'kmb-ico' }, '💣', el('i', { class: 'kmb-n', text: String(x.n) }));
+    if (x.k === 'ice') return el('span', { class: 'kmb-ico' }, '🧊', el('i', { class: 'kmb-n ice', text: String(x.n) }));
+    const type = window.FCCombo.TYPES[x.t];
+    if (type === 'fc') return el('span', { class: 'kmb-ico kmb-fc' }, el('img', { src: '/app/brand/mark.svg', alt: 'FC' }));
+    return el('span', { class: 'kmb-ico', text: KMB_ICON[type] });
+  }
+  const kmbPieceKey = (x) => (x ? `${x.k}:${x.t}:${x.n}` : '');
+
+  function comboRulesSheet(onStart) {
+    const m = $('modal');
+    const rule = (i) => el('li', null, el('span', { class: 'howto-n', text: String(i) }),
+      el('div', null, el('b', { text: t(`kmb_r${i}_t`) }), el('div', { class: 'small muted', text: t(`kmb_r${i}`) })));
+    const row = (x, name, tag, cls = '') => el('div', { class: 'kmb-prow' }, el('span', { class: `kmb-cell ${cls}` }, kmbPiece(x)),
+      el('b', { class: 'grow', text: name }), el('span', { class: `kmb-tag ${cls}`, text: tag }));
+    const E = window.FCCombo;
+    m.replaceChildren(el('div', { class: 'sheet howto kmb-rules', onclick: (e) => e.stopPropagation() },
+      el('div', { class: 'howto-head' }, el('span', { class: 'game-ico', style: 'background:var(--kmb-g)', text: '🧩' }),
+        el('div', null, el('div', { class: 'howto-kicker', text: t('howto_title') }), el('b', { class: 'howto-name', text: t('kmb_title') }))),
+      el('ol', { class: 'howto-steps kmb-steps' }, [1, 2, 3, 4, 5, 6].map(rule)),
+      el('h3', { style: 'margin:14px 2px 8px', text: t('kmb_pieces') }),
+      row({ k: 'n', t: 0 }, t('kmb_p_fc'), t('kmb_double'), 'hot'),
+      ...['boot', 'glove', 'flag', 'shirt'].map((k) => row({ k: 'n', t: E.TYPES.indexOf(k) }, t(`kmb_p_${k}`), String(E.VALUE[E.TYPES.indexOf(k)]))),
+      row({ k: 'bomb', n: E.BOMB_MOVES }, t('kmb_p_bomb'), t('kmb_blast')),
+      row({ k: 'ice', n: E.ICE_MOVES }, t('kmb_p_ice'), t('kmb_freeze'), 'cold'),
+      el('p', { class: 'small muted', style: 'margin:12px 2px 0', text: t('kmb_leave_note') }),
+      el('button', { class: 'btn block', style: 'margin-top:12px', text: onStart ? t('kmb_go') : t('howto_ok'), onclick: () => { haptic(); closeModal(); if (onStart) onStart(); } })));
+    m.hidden = false;
+    m.onclick = () => { m.hidden = true; };
+  }
+
+  async function renderCombo(view) {
+    capturePlace();
+    if (!S.me.premium) { lockedSection(view, '🧩'); return; }
+    const box = el('div', null, skeleton(3));
+    view.append(box, leaderboardBlock('combo'));
+    let st;
+    try { st = await api('/combo', { fresh: true }); } catch (err) {
+      if (err.status === 402) { S.me.premium = false; box.replaceChildren(); premiumModal(); return; }
+      box.replaceChildren(errorBox(err, () => render())); return;
+    }
+    const startBtn = el('button', { class: 'btn block kmb-start', disabled: st.left <= 0, text: st.left > 0 ? t('pk_start', { n: st.left }) : t('pk_limit') });
+    const go = async () => {
+      startBtn.disabled = true;
+      try { const g = await api('/combo/start', { method: 'POST' }); haptic(); comboBoard(box, st, g); } catch (err) {
+        const code = err && err.body && err.body.error;
+        toast(code === 'daily_limit' ? t('pk_limit') : t('error_generic')); startBtn.disabled = false;
+      }
+    };
+    startBtn.addEventListener('click', go);
+    box.replaceChildren(
+      el('div', { class: 'card kmb-intro' },
+        el('div', { class: 'kmb-hero' }, ['fc', 'boot', 'glove', 'flag', 'shirt'].map((k, i) => el('span', { class: 'kmb-cell', style: `--d:${i * 0.12}s` }, kmbPiece({ k: 'n', t: window.FCCombo.TYPES.indexOf(k) })))),
+        el('p', { class: 'small muted', style: 'margin:10px 0 12px', text: t('kmb_rules', { per: money(st.rules.perPoint), max: st.rules.maxPoints, limit: st.rules.limit, sec: st.rules.timeSec }) }),
+        startBtn,
+        el('button', { class: 'btn ghost block', style: 'margin-top:8px', text: t('kmb_howto_btn'), onclick: () => { haptic(); comboRulesSheet(st.left > 0 ? go : null); } })),
+      el('div', { class: 'stats3', style: 'margin-top:10px' },
+        el('div', { class: 'stat' }, el('b', { text: st.stats.played }), el('span', { text: t('pk_played') })),
+        el('div', { class: 'stat' }, el('b', { class: 'gold', text: money(st.stats.best) }), el('span', { text: t('kmb_best') })),
+        el('div', { class: 'stat' }, el('b', { text: st.stats.points }), el('span', { text: t('kmb_points') }))));
+  }
+
+  function comboBoard(box, st, game) {
+    const E = window.FCCombo;
+    const g = E.create(game.seed);
+    const moves = [];
+    const tiles = new Map();          // id -> { el, r, c, key }
+    let cur = E.snapshot(g);
+    let busy = false;
+    let over = false;
+    let sent = false;
+    let sel = null;
+    let t0 = 0;
+    let shown = 0;
+    let lastTick = -1;
+    const scoreEl = el('div', { class: 'kmb-score', text: '0' });
+    const clockEl = el('b', { class: 'kmb-time', text: '1:00' });
+    const barEl = el('i');
+    const crushEl = el('b', { text: '0' });
+    const chainEl = el('b', { class: 'kmb-chain', text: '—' });
+    const board = el('div', { class: 'kmb-board' });
+    const fx = el('div', { class: 'kmb-fx' });
+    const wrapBoard = el('div', { class: 'kmb-wrap' }, board, fx);
+    box.replaceChildren(el('div', { class: 'kmb-game' },
+      scoreEl,
+      el('div', { class: 'kmb-clock' }, el('span', { text: t('kmb_clock') }), clockEl),
+      el('div', { class: 'kmb-bar' }, barEl),
+      wrapBoard,
+      el('div', { class: 'kmb-foot' },
+        el('div', null, el('span', { text: t('kmb_crushes') }), crushEl),
+        el('div', { style: 'text-align:right' }, el('span', { text: t('kmb_chain') }), chainEl))));
+
+    const size = () => board.clientWidth / E.COLS;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    function placeTile(tl, r, c) {
+      tl.r = r; tl.c = c;
+      const s = size();
+      tl.el.style.transform = `translate(${(c * s).toFixed(1)}px,${(r * s).toFixed(1)}px)`;
+    }
+    function makeTile(x, r, c, fromRow) {
+      const node = el('div', { class: 'kmb-tile' }, el('span', { class: 'kmb-cell' }, kmbPiece(x)));
+      const tl = { el: node, r, c, key: kmbPieceKey(x) };
+      node.style.width = node.style.height = `${size()}px`;
+      board.append(node);
+      tiles.set(x.id, tl);
+      if (fromRow !== undefined) { node.style.transition = 'none'; placeTile(tl, fromRow, c); void node.offsetWidth; node.style.transition = ''; }
+      placeTile(tl, r, c);
+      return tl;
+    }
+    function refreshTile(tl, x) {
+      const k = kmbPieceKey(x);
+      if (tl.key !== k) { tl.key = k; tl.el.firstChild.replaceChildren(kmbPiece(x)); }
+      tl.el.classList.toggle('hot', x.k === 'n' && x.t === 0);
+      tl.el.classList.toggle('bomb', x.k === 'bomb');
+      tl.el.classList.toggle('ice', x.k === 'ice');
+      tl.el.classList.toggle('frozen', E.frozen(g, tl.r, tl.c));
+    }
+    /** Taxtani holatga keltirish: yangi buyumlar tepadan tushadi, yo'qolganlari o'chadi */
+    function sync(snap, { drop = true } = {}) {
+      const seen = new Set();
+      for (let c = 0; c < E.COLS; c += 1) {
+        const fresh = [];
+        for (let r = 0; r < E.ROWS; r += 1) { const x = snap[r][c]; if (x && !tiles.has(x.id)) fresh.push(r); }
+        for (let r = 0; r < E.ROWS; r += 1) {
+          const x = snap[r][c];
+          if (!x) continue;
+          seen.add(x.id);
+          let tl = tiles.get(x.id);
+          if (!tl) tl = makeTile(x, r, c, drop ? r - fresh.length - 1 : undefined);
+          else if (tl.r !== r || tl.c !== c) placeTile(tl, r, c);
+          refreshTile(tl, x);
+        }
+      }
+      for (const [id, tl] of tiles) if (!seen.has(id)) { tl.el.remove(); tiles.delete(id); }
+      cur = snap;
+    }
+    function float(text, r, c, cls = '') {
+      const s = size();
+      const n = el('div', { class: `kmb-float ${cls}`, text, style: `left:${((c + 0.5) * s).toFixed(0)}px;top:${((r + 0.5) * s).toFixed(0)}px` });
+      fx.append(n);
+      setTimeout(() => n.remove(), 900);
+    }
+    function hud() {
+      crushEl.textContent = String(g.crushes);
+      chainEl.textContent = g.bestChain > 1 ? `x${g.bestChain}` : '—';
+    }
+    async function play(steps) {
+      for (const s of steps) {
+        if (s.type === 'swap') {
+          const A = cur[s.a[0]][s.a[1]]; const B = cur[s.b[0]][s.b[1]];
+          if (A) placeTile(tiles.get(A.id), s.b[0], s.b[1]);
+          if (B) placeTile(tiles.get(B.id), s.a[0], s.a[1]);
+          await sleep(150);
+        } else if (s.type === 'clear') {
+          if (s.blast) {
+            SFX.play('blast');
+            fx.append(el('div', { class: 'kmb-blast-row', style: `top:${(s.blast[0] * size()).toFixed(0)}px;height:${size().toFixed(0)}px` }),
+              el('div', { class: 'kmb-blast-col', style: `left:${(s.blast[1] * size()).toFixed(0)}px;width:${size().toFixed(0)}px` }));
+            setTimeout(() => fx.querySelectorAll('.kmb-blast-row,.kmb-blast-col').forEach((n) => n.remove()), 450);
+          } else SFX.play(s.mult >= 3 ? 'pop3' : s.mult === 2 ? 'pop2' : 'pop');
+          for (const id of s.ids) { const tl = tiles.get(id); if (tl) tl.el.classList.add('pop'); }
+          const cr = s.cells.reduce((a, [r, c]) => [a[0] + r, a[1] + c], [0, 0]).map((v) => v / Math.max(1, s.cells.length));
+          float(`+${money(s.gained)}${s.mult > 1 ? ` x${s.mult}` : ''}`, cr[0], cr[1], s.mult > 1 ? 'chain' : '');
+          if (s.bonusMs) float(`+${s.bonusMs / 1000}s`, Math.max(0, cr[0] - 1), cr[1], 'time');
+          if (s.freezes && s.freezes.length) { SFX.play('freeze'); s.freezes.forEach((f) => float('❄️', f.row ?? 3.5, f.col ?? 3, 'ice')); }
+          await sleep(200);
+          for (const id of s.ids) { const tl = tiles.get(id); if (tl) { tl.el.remove(); tiles.delete(id); } }
+        } else if (s.board) {
+          if (s.type === 'spawn') { float(s.what === 'bomb' ? '💣' : '🧊', s.at[0], s.at[1], 'spawn'); }
+          sync(s.board);
+          await sleep(s.type === 'fall' ? 210 : 260);
+        }
+      }
+      sync(E.snapshot(g), { drop: false });
+      hud();
+    }
+    async function attempt(a, b) {
+      if (busy || over) return;
+      const ms = Math.round(performance.now() - t0);
+      if (!E.check(g, a, b)) {
+        // Qator hosil bo'lmaydi — almashib, qaytadi
+        const A = cur[a[0]] && cur[a[0]][a[1]]; const B = cur[b[0]] && cur[b[0]][b[1]];
+        if (!A || !B || b[0] < 0 || b[0] >= E.ROWS || b[1] < 0 || b[1] >= E.COLS) return;
+        busy = true;
+        haptic('error');
+        const ta = tiles.get(A.id); const tb = tiles.get(B.id);
+        placeTile(ta, b[0], b[1]); placeTile(tb, a[0], a[1]);
+        await sleep(140);
+        placeTile(ta, a[0], a[1]); placeTile(tb, b[0], b[1]);
+        await sleep(140);
+        busy = false;
+        return;
+      }
+      const res = E.move(g, a, b, ms);
+      if (!res.ok) return;
+      moves.push({ a, b, ms });
+      busy = true;
+      haptic();
+      await play(res.steps);
+      busy = false;
+    }
+    function select(p) {
+      tiles.forEach((tl) => tl.el.classList.remove('sel'));
+      sel = p;
+      if (!p) return;
+      const x = cur[p[0]][p[1]];
+      if (x && tiles.get(x.id)) tiles.get(x.id).el.classList.add('sel');
+    }
+    // 👆 Boshqaruv: surish yoki ikki marta bosish
+    let down = null;
+    const cellAt = (e) => {
+      const rc = board.getBoundingClientRect(); const s = size();
+      return [Math.floor((e.clientY - rc.top) / s), Math.floor((e.clientX - rc.left) / s)];
+    };
+    board.addEventListener('pointerdown', (e) => {
+      if (over) return;
+      const p = cellAt(e);
+      if (p[0] < 0 || p[0] >= E.ROWS || p[1] < 0 || p[1] >= E.COLS) return;
+      down = { p, x: e.clientX, y: e.clientY, done: false };
+      try { board.setPointerCapture(e.pointerId); } catch (err) { /* */ }
+    });
+    board.addEventListener('pointermove', (e) => {
+      if (!down || down.done) return;
+      const dx = e.clientX - down.x; const dy = e.clientY - down.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < size() * 0.32) return;
+      down.done = true;
+      const d = Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [Math.sign(dy), 0];
+      select(null);
+      attempt(down.p, [down.p[0] + d[0], down.p[1] + d[1]]);
+    });
+    board.addEventListener('pointerup', () => {
+      if (!down) return;
+      const { p, done } = down;
+      down = null;
+      if (done) return;
+      if (sel && Math.abs(sel[0] - p[0]) + Math.abs(sel[1] - p[1]) === 1) { const a = sel; select(null); attempt(a, p); return; }
+      haptic();
+      select(sel && sel[0] === p[0] && sel[1] === p[1] ? null : p);
+    });
+    board.addEventListener('pointercancel', () => { down = null; });
+
+    async function finish() {
+      if (sent) return;
+      sent = true;
+      over = true;
+      board.classList.add('done');
+      SFX.play('whistle');
+      fx.append(el('div', { class: 'kmb-over', text: t('kmb_time_up') }));
+      let r;
+      try { r = await api('/combo/finish', { method: 'POST', body: { moves } }); } catch (err) { toast(t('error_generic')); return; }
+      if (!document.body.contains(box)) return;
+      if (r.expired) toast(t('kmb_expired'));
+      else if (r.newBest && r.score > 0) { toast(t('kmb_new_best')); confetti(); }
+      resultSheet({ result: null, score: `${money(r.score)} ${t('kmb_score_unit')}`, points: r.points, again: r.left > 0 ? () => render() : null });
+    }
+    function loop(now) {
+      if (sent) return;
+      // Sahifadan chiqib ketilsa — shu paytgacha to'plangan ochko yuboriladi
+      if (!document.body.contains(board)) { finish(); return; }
+      const limit = E.limitMs(g);
+      const left = Math.max(0, limit - (now - t0));
+      const sec = Math.ceil(left / 1000);
+      clockEl.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+      clockEl.classList.toggle('low', sec <= 10);
+      if (sec <= 5 && sec !== lastTick && sec > 0) { lastTick = sec; SFX.play('tick'); }
+      barEl.style.width = `${Math.min(100, (left / E.TIME_MS) * 100).toFixed(2)}%`;
+      // Ochko sanab chiqadi
+      if (shown !== g.score) { shown = Math.min(g.score, shown + Math.max(10, Math.ceil((g.score - shown) / 6))); scoreEl.textContent = money(shown); }
+      if (left <= 0 && !busy) { over = true; finish(); return; }
+      if (left <= 0) over = true;
+      requestAnimationFrame(loop);
+    }
+    // Birinchi chizish: plitkalar tepadan tushadi, so'ng hushtak va vaqt boshlanadi
+    requestAnimationFrame(() => {
+      sync(cur);
+      SFX.play('whistle');
+      t0 = performance.now();
+      requestAnimationFrame(loop);
+    });
+    window.addEventListener('resize', () => tiles.forEach((tl) => { tl.el.style.width = tl.el.style.height = `${size()}px`; placeTile(tl, tl.r, tl.c); }), { once: true });
   }
 
   // ================= ⚔️ DUEL — Quiz duel va Futbolchini top 1v1 (navbatma-navbat, faqat Premium)
