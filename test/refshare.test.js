@@ -18,9 +18,12 @@ test("🔗 havola xabarida 📤 Do'stlarga yuborish tugmasi: Telegram ulashish o
   const u = new URL(btn.url);
   assert.strictEqual(u.origin + u.pathname, 'https://t.me/share/url');
   const code = (await db.one('SELECT ref_code FROM users WHERE telegram_id = 7901')).ref_code;
-  assert.strictEqual(u.searchParams.get('url'), `https://t.me/fc_test_bot?start=ref_${code}`);
-  assert.match(u.searchParams.get('text'), /^⚽ O'zingni futbol bo'yicha bilimdon deb bilasanmi\? Unda FootballCenter aynan sen uchun!/);
-  assert.ok(u.searchParams.get('text').includes('jonli natijalar'));
+  // `text` parametri yo'q — aks holda Telegram matnni belgilangan holda ochadi; butun xabar `url` da
+  assert.strictEqual(u.searchParams.get('text'), null);
+  const msg = u.searchParams.get('url');
+  assert.match(msg, /^⚽ O'zingni futbol bo'yicha bilimdon deb bilasanmi\? Unda FootballCenter aynan sen uchun!/);
+  assert.ok(msg.includes('jonli natijalar'));
+  assert.ok(msg.endsWith(`\nhttps://t.me/fc_test_bot?start=ref_${code}`));
   assert.ok(h.buttons().some((b) => b.callback_data === 'bal:ref'), 'orqaga tugmasi');
 });
 
@@ -35,5 +38,11 @@ test("admin taklif matnini o'zgartiradi (bot admin → Referral sozlamalari → 
   h.clear();
   await h.click(7901, 'ref:link');
   const u = new URL(h.buttons().find((b) => b.url).url);
-  assert.strictEqual(u.searchParams.get('text'), '🔥 Futbolni sevasanmi? Keldik!');
+  assert.match(u.searchParams.get('url'), /^🔥 Futbolni sevasanmi\? Keldik!\nhttps:\/\/t\.me\/fc_test_bot\?start=ref_/);
+});
+
+test("Mini App'da ulashish havolalarida `text` parametri yo'q (Telegram belgilab ochmasin)", () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../public/app/app.js'), 'utf8');
+  assert.ok(!/share\/url[^`]*&text=/.test(src));
+  assert.strictEqual((src.match(/t\.me\/share\/url/g) || []).length, 1, 'faqat shareUrl() orqali');
 });
