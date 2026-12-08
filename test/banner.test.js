@@ -53,3 +53,24 @@ test("banner o'lchami saqlanadi; MOV video, AVIF rasm va Lottie qabul qilinadi; 
   const list = await (await fetch(`${base}/api/banners`, { headers: auth })).json();
   assert.deepStrictEqual(list.map((b) => [b.type, b.width, b.height]), [['image', 1080, 1920], ['video', 1920, 1080], ['image', null, null], ['lottie', 800, 600], ['image', null, null]]);
 });
+
+test("yuklash yarmida uzilsa (internet/oyna yopildi) — server xatosi sifatida 🚨 adminga yuborilmaydi", async () => {
+  const http = require('http');
+  const errs = []; const warns = [];
+  const oe = console.error; const ow = console.warn;
+  console.error = (...a) => errs.push(a.join(' ')); console.warn = (...a) => warns.push(a.join(' '));
+  try {
+    const { port } = server.address();
+    await new Promise((resolve) => {
+      const req = http.request({ host: '127.0.0.1', port, method: 'POST', path: '/api/admin/banners',
+        headers: { Cookie: cookie, 'Content-Type': 'multipart/form-data; boundary=XyZ', 'Content-Length': String(5 * 1024 * 1024) } });
+      req.on('error', () => {});
+      req.write('--XyZ\r\nContent-Disposition: form-data; name="media"; filename="v.mp4"\r\nContent-Type: video/mp4\r\n\r\n');
+      req.write(Buffer.alloc(64 * 1024));
+      setTimeout(() => { req.destroy(); setTimeout(resolve, 300); }, 150);
+    });
+  } finally { console.error = oe; console.warn = ow; }
+  assert.ok(warns.some((w) => w.includes("so'rov uzildi")), JSON.stringify(warns));
+  assert.ok(!errs.some((e) => e.includes('[web]')), JSON.stringify(errs));
+  assert.strictEqual((await db.one("SELECT count(*)::int AS n FROM banners WHERE media_path LIKE '%.mp4'")).n, 0);
+});
