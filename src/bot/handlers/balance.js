@@ -140,7 +140,8 @@ function register(bot) {
       // 📤 Bir bosishda do'stlarga yuborish: Telegram "ulashish" oynasi chorlovchi matn bilan ochiladi
       // (matnni admin o'zgartiradi: bot admin → 👥 Referral sozlamalari → ✏️ Taklif matni)
       const invite = await inviteText(lang);
-      const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(invite)}`;
+      // Butun xabar faqat `url` parametrida: `text` berilsa Telegram uni belgilangan (tanlangan) holda ochadi
+      const share = `https://t.me/share/url?url=${encodeURIComponent(`${invite}\n${link}`)}`;
       return ui.show(ctx, t(lang, 'ref_link', { link }), ui.kb([
         [ui.urlBtn(t(lang, 'btn_ref_share'), share)],
         [ui.btn(t(lang, 'back'), 'bal:ref')],

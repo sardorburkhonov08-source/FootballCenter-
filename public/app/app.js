@@ -1769,8 +1769,14 @@
     }).catch(() => { place.textContent = ''; });
   }
 
+  // Butun xabar faqat `url` parametrida: `text` berilsa Telegram uni belgilangan (tanlangan) holda ochadi
+  function shareUrl(link, text) {
+    const msg = [text, link].filter(Boolean).join('\n');
+    return `https://t.me/share/url?url=${encodeURIComponent(msg)}`;
+  }
+
   function shareLink(link, text) {
-    const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+    const url = shareUrl(link, text);
     try { if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); return; } } catch (e) { /* */ }
     window.open(url, '_blank');
   }
@@ -2241,7 +2247,7 @@
 
   function shareDuelLink(link, kind) {
     const text = t('du_share_text', { kind: duelKindName(kind) });
-    const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+    const url = shareUrl(link, text);
     try { if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); return; } } catch (e) { /* */ }
     window.open(url, '_blank');
   }
@@ -2805,7 +2811,7 @@
     const c = d.card;
     const share = el('button', { class: 'btn ghost', text: t('fc_share'), onclick: () => {
       const url = d.refLink || (S.botUsername ? `https://t.me/${S.botUsername}` : '');
-      const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(t('fc_share_text'))}`;
+      const link = shareUrl(url, t('fc_share_text'));
       if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank', 'noopener');
     } });
     const story = el('button', { class: 'btn', text: t('fc_story'), onclick: () => {
