@@ -29,6 +29,7 @@
     nothing_to_remove: '⚠️ Foydalanuvchida olib tashlanadigan points yo\'q',
     bad_media: '⚠️ Fayl turi qo\'llab-quvvatlanmaydi (JPG, PNG, WEBP, GIF, MP4, WEBM, Lottie JSON)',
     bad_link: '⚠️ Havola https:// bilan boshlanishi kerak', file_too_large: '⚠️ Fayl juda katta (maks. 50 MB)',
+    upload_aborted: '⚠️ Yuklash uzildi — internet aloqasini tekshirib, qayta urinib ko\'ring. Yuklash tugaguncha oynani yopmang',
     football_unavailable: '⚠️ Football API mavjud emas (FOOTBALL_API_KEY ni tekshiring)', match_not_scheduled: '⚠️ Bu o\'yin allaqachon boshlangan',
     bad_prize: '⚠️ Turi, davri va matnini to\'ldiring', bad_question: '⚠️ Barcha maydonlarni to\'ldiring', bad_tactics: '⚠️ Taktika formati: 4-4-2 (jami 10 ta futbolchi)', bad_leagues: '⚠️ Ro\'yxat noto\'g\'ri (ko\'pi bilan 50 ta liga)', bad_popular: '⚠️ Qiymatlar noto\'g\'ri: kun 1–90, liga 0–30, foydalanuvchi ≥ 1',
     already_finished: '⚠️ Tugagan o\'yinni o\'chirib bo\'lmaydi', quiz_api_unavailable: '⚠️ Quiz API mavjud emas', bad_credentials: '❌ Login yoki parol noto\'g\'ri',
@@ -44,11 +45,38 @@
     const headers = initData ? { Authorization: `tma ${initData}` } : {};
     let body = opts.body;
     if (body && !(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
+    if (body instanceof FormData) return upload(path, opts.method || 'POST', headers, body);
     const res = await fetch(`/api/admin${path}`, { method: opts.method || 'GET', headers, body, credentials: 'same-origin' });
     let data = null;
     try { data = await res.json(); } catch (e) { /* */ }
     if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; err.reason = data && data.reason; throw err; }
     return data;
+  }
+  /** Fayl yuklash: foiz ko'rsatiladi (katta video mobil internetda uzoq yuklanadi), uzilsa — tushunarli xabar */
+  function upload(path, method, headers, body) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open(method, `/api/admin${path}`);
+      x.withCredentials = true;
+      for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v);
+      const b = $('toast');
+      const mb = (n) => (n / 1048576).toFixed(1);
+      x.upload.onprogress = (e) => {
+        if (!e.lengthComputable || e.total < 512 * 1024) return;
+        clearTimeout(toast.t); b.hidden = false;
+        b.textContent = `⏳ Yuklanmoqda: ${Math.floor((e.loaded / e.total) * 100)}% (${mb(e.loaded)} / ${mb(e.total)} MB) — oynani yopmang`;
+      };
+      x.onload = () => {
+        let data = null;
+        try { data = JSON.parse(x.responseText); } catch (e) { /* */ }
+        if (x.status >= 200 && x.status < 300) return resolve(data);
+        const err = new Error((data && data.error) || `HTTP ${x.status}`); err.status = x.status; err.reason = data && data.reason;
+        return reject(err);
+      };
+      x.onerror = () => reject(new Error('upload_aborted'));
+      x.onabort = () => reject(new Error('upload_aborted'));
+      x.send(body);
+    });
   }
   // Football API rad etish sabablari (src/services/football.js → FootballUnavailable.reason)
   const FOOTBALL_REASONS = {
@@ -134,7 +162,8 @@
       try {
         input.prepared = await prepareMedia(f);
         const p = input.prepared;
-        info.textContent = [p.width ? `📐 ${ratioLabel(p.width, p.height)}` : null, p.converted ? `🔄 ${p.file.type.split('/')[1].toUpperCase()} ga aylantirildi` : null].filter(Boolean).join(' · ') || '✅ Tayyor';
+        const big = p.file.size > 15 * 1048576 ? `📦 ${(p.file.size / 1048576).toFixed(1)} MB — mobil internetda yuklash bir necha daqiqa olishi mumkin` : null;
+        info.textContent = [p.width ? `📐 ${ratioLabel(p.width, p.height)}` : null, p.converted ? `🔄 ${p.file.type.split('/')[1].toUpperCase()} ga aylantirildi` : null, big].filter(Boolean).join(' · ') || '✅ Tayyor';
       } catch (e) { info.textContent = e.message; }
     });
     return input;

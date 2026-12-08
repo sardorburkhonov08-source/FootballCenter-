@@ -70,6 +70,12 @@ function createApp({ bot } = {}) {
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     if (err && err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'file_too_large' });
+    // Mijoz yuklashni o'zi to'xtatdi (internet uzildi, oyna yopildi) — server xatosi emas, adminga 🚨 yuborilmaydi
+    if (err && (err.message === 'Request aborted' || err.code === 'ECONNABORTED' || req.destroyed)) {
+      console.warn('[web] so\'rov uzildi:', req.method, req.path);
+      if (!res.headersSent && !res.destroyed) res.status(400).json({ error: 'upload_aborted' });
+      return undefined;
+    }
     if (err && err.status === 404) return res.status(404).end();
     if (err && (err.type === 'entity.parse.failed' || err.type === 'entity.too.large')) return res.status(err.status || 400).json({ error: 'bad_request' });
     console.error('[web]', err);
