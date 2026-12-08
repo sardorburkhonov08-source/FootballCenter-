@@ -8,6 +8,7 @@ const scorePredict = require('../services/scorePredict');
 const achievements = require('../services/achievements');
 const duels = require('../services/duels');
 const penalty = require('../services/penalty');
+const combo = require('../services/combo');
 const arcade = require('../services/arcade');
 const quests = require('../services/quests');
 const levels = require('../services/levels');
@@ -310,6 +311,21 @@ function penaltyRoute(fn) {
     }
   });
 }
+// ---------- 🧩 Kombo (faqat Premium)
+function comboRoute(fn) {
+  return wrap(async (req, res) => {
+    try {
+      return res.json(await fn(req));
+    } catch (e) {
+      if (e instanceof combo.ComboError) return res.status(e.message === 'bad_moves' ? 400 : 409).json({ error: e.message });
+      throw e;
+    }
+  });
+}
+router.get('/combo', requirePremium, comboRoute((req) => combo.state(req.user)));
+router.post('/combo/start', requirePremium, comboRoute((req) => combo.start(req.user)));
+router.post('/combo/finish', requirePremium, express.json({ limit: '200kb' }), comboRoute((req) => combo.finish(req.user, req.body && req.body.moves)));
+
 router.get('/penalty', requirePremium, penaltyRoute((req) => penalty.state(req.user)));
 router.post('/penalty/start', requirePremium, penaltyRoute((req) => penalty.start(req.user)));
 router.post('/penalty/kick', requirePremium, express.json(), penaltyRoute((req) => penalty.kick(req.user, req.body && req.body.dir)));
@@ -350,7 +366,7 @@ router.post('/arcade/:kind/finish', requirePremium, express.json(), arcadeRoute(
 
 router.get('/leaderboard/:kind/:period', wrap(async (req, res) => {
   const { kind, period } = req.params;
-  if (!['overall', 'manager', 'quiz', 'score', 'duel', 'penalty', 'crossbar', 'keepy'].includes(kind) || !['daily', 'weekly', 'monthly'].includes(period)) return res.status(404).json({ error: 'not_found' });
+  if (!['overall', 'manager', 'quiz', 'score', 'duel', 'penalty', 'crossbar', 'keepy', 'combo'].includes(kind) || !['daily', 'weekly', 'monthly'].includes(period)) return res.status(404).json({ error: 'not_found' });
   if (!['manager', 'overall'].includes(kind) && !users.isPremium(req.user)) return res.status(402).json({ error: 'premium_required' });
   const top = Number(await settings.get('leaderboard_top')) || 30;
   return res.json(await leaderboard.board(kind, period, req.user.id, top));

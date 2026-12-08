@@ -519,6 +519,7 @@ const PLAY_SOURCES = {
   penalty: daily('penalty_games', 'created_at'),
   crossbar: daily('arcade_games', 'created_at', "AND kind = 'crossbar'"),
   keepy: daily('arcade_games', 'created_at', "AND kind = 'keepy'"),
+  combo: daily('combo_games', 'created_at'),
   quest: daily('user_quest_days', 'claimed_at'),
 };
 

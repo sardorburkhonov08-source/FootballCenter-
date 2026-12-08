@@ -55,6 +55,10 @@ const DEFAULTS = {
   penalty_win_points: 3,
   penalty_draw_points: 1,
   penalty_daily_games: 3,
+  // 🧩 Kombo: kuniga nechta o'yin; necha ochko = 1 points; bir o'yinda ko'pi bilan points
+  combo_daily_games: 3,
+  combo_score_per_point: 8000,
+  combo_max_points: 5,
   // 🎮 Crossbar challenge va Keepy-uppy: g'alaba / durang points, kuniga nechta o'yin (har bir tur uchun)
   arcade_win_points: 3,
   arcade_draw_points: 1,

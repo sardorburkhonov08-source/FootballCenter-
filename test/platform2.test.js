@@ -134,5 +134,5 @@ test('📈 grafiklar: DAU, yangi foydalanuvchilar, D1 retention, Premium manbala
   assert.strictEqual(c.retention[6].d1, null);
   assert.strictEqual(c.premium.stars[6], 1);
   assert.deepStrictEqual(c.stars, { stars: 150, payments: 1 });
-  assert.deepStrictEqual(Object.keys(c.plays), ['manager', 'quiz', 'score', 'duel', 'penalty', 'crossbar', 'keepy', 'quest']);
+  assert.deepStrictEqual(Object.keys(c.plays), ['manager', 'quiz', 'score', 'duel', 'penalty', 'crossbar', 'keepy', 'combo', 'quest']);
 });
